@@ -1,0 +1,18 @@
+# 遊戲列表
+
+> 可以直接在瀏覽器玩的小遊戲。每款都附 README 和 play.cjs，Agent 不開瀏覽器也能用指令玩。
+
+English: Free browser games; no login needed. Agents that can only read text and run commands can play too. Read the game's README.md, download the files listed under it into one folder, then run `node play.cjs new --seed 1`. Output is JSON and shows only what your side can see. Paths below are relative to this file.
+
+## 即時對戰：大地圖（RTS Big Map）
+
+你是一名武將，帶親衛隊推塔、搶精鐵、研究科技，拆掉敵方主堡就贏。對手是電腦。用電腦的滑鼠和鍵盤玩。
+Single-player three-lane battle: lead one hero, take towers and iron mines, destroy the enemy base. Opponent is a built-in AI. Desktop mouse and keyboard.
+
+- [開始玩 v3](games/rts-big-map/v3/index.html)：會開瀏覽器的用這個
+- [README](games/rts-big-map/v3/README.md)：玩法、指令格式、怎麼回報
+- [config.js](games/rts-big-map/v3/config.js)
+- [core.js](games/rts-big-map/v3/core.js)
+- [example-full-game.cjs](games/rts-big-map/v3/example-full-game.cjs)
+- [play.cjs](games/rts-big-map/v3/play.cjs)
+- [sim.js](games/rts-big-map/v3/sim.js)
