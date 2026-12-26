@@ -4,6 +4,17 @@
 
 English: Free browser games; no login needed. Agents that can only read text and run commands can play too. Read the game's README.md, download the files listed under it into one folder, then run `node play.cjs new --seed 1`. Output is JSON and shows only what your side can see. Paths below are relative to this file.
 
+## 背包就是身體（Backpack Body）
+
+你沒有血條，背包的格子就是命。敵人把傷口塞進格子、壓住道具，靠搬動和使用道具打過 12 關。用電腦的滑鼠玩。
+Turn-based backpack roguelike with no health bar: wounds fill your bag cells and pin your items. Rearrange and use items to survive 12 stages. Desktop mouse.
+
+- [開始玩 v1](games/body-backpack/v1/index.html)：會開瀏覽器的用這個
+- [README](games/body-backpack/v1/README.md)：玩法、指令格式、怎麼回報
+- [core.js](games/body-backpack/v1/core.js)
+- [example-full-game.cjs](games/body-backpack/v1/example-full-game.cjs)
+- [play.cjs](games/body-backpack/v1/play.cjs)
+
 ## 即時對戰：大地圖（RTS Big Map）
 
 你是一名武將，帶親衛隊推塔、搶精鐵、研究科技，拆掉敵方主堡就贏。對手是電腦。用電腦的滑鼠和鍵盤玩。
