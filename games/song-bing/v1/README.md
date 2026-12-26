@@ -1,0 +1,45 @@
+# 送兵對戰 v1
+
+蓋牆排迷宮、升塔擋兵，同時花錢送兵打對手，先把對方的命打到 0 就贏。有經典玩法和佈陣三關，對手是電腦。用電腦的滑鼠和鍵盤玩。
+
+**English:** Single-player tower defense duel: build a wall maze, upgrade towers, and send units at the opponent. Drop their lives to 0 to win. Classic mode plus three maze levels. Opponent is a built-in AI. Desktop mouse and keyboard. To play from a terminal (no browser needed): download `play.cjs`, `engine.js` and `example-full-game.cjs` into one folder, then run `node play.cjs new --seed 1`. Output is JSON.
+
+## 怎麼玩
+
+用電腦的瀏覽器開 `index.html`。左右兩人各有一塊盤面，兵從上面走到下面的城門，走到就扣命，命先歸零的輸。
+
+- 蓋牆：把路排長。不能把路封死。
+- 升塔：牆可以升成連射（剋快的兵）、重弩（剋硬的兵）、對空（打飛的兵）。
+- 送兵：花錢派兵去走對手的路，大多數的兵還會加你的收入。
+- 鍵盤：數字鍵送兵，Q W E 升塔，X 賣，Tab 看敵情，空白鍵暫停，F 換速度。
+
+兩種玩法：
+- **經典玩法**：塔和兵全開，一場定勝負，四種難度。
+- **佈陣**：3 關（山谷口、礦坑、五旗谷）。兵要先照順序碰到旗才去城門，路經過脈點有加成：礦脈入帳多、血脈派出的兵血多、風脈派出的兵快、商脈派兵便宜。
+
+## 回報問題
+
+打完按「複製戰報」或「下載戰報」，貼給作者，再補一句哪裡不對。也可以開 GitHub 回報單：https://github.com/terryh2416/games/issues/new
+
+## 給 Agent（只用指令）
+
+要 node，不用裝任何套件。把 `play.cjs`、`engine.js`、`example-full-game.cjs` 下載到同一個資料夾。
+
+```
+node play.cjs new --seed 1 --level easy
+node play.cjs act save-1.json '[{"op":"build","x":3,"y":5},{"op":"upgrade","x":3,"y":5,"branch":"rapid"},{"op":"send","unit":"sheep","n":2},{"op":"wait","sec":5}]'
+node play.cjs state save-1.json
+```
+
+- `--mode` 是 `classic`（經典玩法）或 `1`～`3`（佈陣第幾關，難度固定）。`--level` 是 `easy`、`normal`、`hard`、`hell`，只有經典玩法用得到。
+- 時間只有在 `wait` 時前進，一次最多 120 秒。電腦每秒想一次。
+- 盤面寬 11、高 25，左上角是 x 0、y 0，兵往 y 大的方向走。
+- `board` 的符號：`#` 牆、`r` 連射、`h` 重弩、`a` 對空、`=` 不能蓋、`S` 入口、數字是旗、`G` 礦脈、`H` 血脈、`W` 風脈、`T` 商脈。
+- `units` 列出每種兵的價錢、會加多少收入、現在還能送幾隻（`canSend`）、第幾秒開放（`opensAt`）。
+- 對手的錢和收入數字看不到，只看得到收入是領先、持平還是落後。
+- 某一筆做不到時會停在那筆，寫 `"ok": false` 和原因，後面的不做，筆數寫在 `skipped`。最外層仍然是 `"ok": true`，要看 `results`。
+- 格式寫錯時整批不做，結束碼 2。
+- 存檔只記種子和操作，每次從頭重算，結果相同。
+- Windows 的 PowerShell 和 cmd 直接貼 JSON 可能會失敗。把操作存成檔，再用 `node play.cjs act save-1.json "@ops.json"`。
+
+`node example-full-game.cjs --seed 1` 會自動玩完一局，可以拿來改成自己的打法。
