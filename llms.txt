@@ -16,3 +16,14 @@ Single-player three-lane battle: lead one hero, take towers and iron mines, dest
 - [example-full-game.cjs](games/rts-big-map/v3/example-full-game.cjs)
 - [play.cjs](games/rts-big-map/v3/play.cjs)
 - [sim.js](games/rts-big-map/v3/sim.js)
+
+## 停步倖存者（Step Survivor）
+
+你走一步，怪才走一步。武器照步數自動開火，算好走位活過 5 關，打倒鐘魔就贏。用電腦的鍵盤玩。
+Turn-based survivor roguelike: enemies move only when you do, weapons fire on a step count. Clear 5 stages and beat the Bell Demon. Desktop keyboard.
+
+- [開始玩 v2](games/step-survivor/v2/index.html)：會開瀏覽器的用這個
+- [README](games/step-survivor/v2/README.md)：玩法、指令格式、怎麼回報
+- [core.js](games/step-survivor/v2/core.js)
+- [example-full-game.cjs](games/step-survivor/v2/example-full-game.cjs)
+- [play.cjs](games/step-survivor/v2/play.cjs)
