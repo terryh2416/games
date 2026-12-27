@@ -30,6 +30,30 @@ Single-player three-lane battle: lead one hero and three guard squads, capture n
 - [sim.js](games/rts-big-map/v4.3/sim.js)
 - 舊版：[v3](games/rts-big-map/v3/index.html)
 
+## 即時對戰：三路演武（RTS Three Lane）
+
+你是一名武將，和電腦的武將各守一邊，靠輕擊連段、重擊、無雙帶著小兵推三路，先拆掉對方主堡就贏；另有演武場一招一招看招式。用電腦的滑鼠和鍵盤玩。
+Single-player three-lane hero battle: chain light and heavy attacks, unleash musou, push three lanes with your soldiers and destroy the enemy base. Includes a practice hall showing every move. Opponent is a built-in AI. Desktop mouse and keyboard.
+
+- [開始玩 v2.8](games/rts-three-lane/v2.8/index.html)：會開瀏覽器的用這個
+- [README](games/rts-three-lane/v2.8/README.md)：玩法、指令格式、怎麼回報
+- [config.js](games/rts-three-lane/v2.8/config.js)
+- [core.js](games/rts-three-lane/v2.8/core.js)
+- [example-full-game.cjs](games/rts-three-lane/v2.8/example-full-game.cjs)
+- [feel.js](games/rts-three-lane/v2.8/feel.js)
+- [play.cjs](games/rts-three-lane/v2.8/play.cjs)
+- [sim.js](games/rts-three-lane/v2.8/sim.js)
+- [交擊.js](games/rts-three-lane/v2.8/交擊.js)
+- [山林.js](games/rts-three-lane/v2.8/山林.js)
+- [招式.js](games/rts-three-lane/v2.8/招式.js)
+- [曙色.js](games/rts-three-lane/v2.8/曙色.js)
+- [演武.js](games/rts-three-lane/v2.8/演武.js)
+- [聲勢.js](games/rts-three-lane/v2.8/聲勢.js)
+- [軍陣.js](games/rts-three-lane/v2.8/軍陣.js)
+- [造形.js](games/rts-three-lane/v2.8/造形.js)
+- [鋒鏑.js](games/rts-three-lane/v2.8/鋒鏑.js)
+- [關隘.js](games/rts-three-lane/v2.8/關隘.js)
+
 ## 送兵對戰（Send & Defend）
 
 蓋牆排迷宮、升塔擋兵，同時花錢送兵打對手，先把對方的命打到 0 就贏。有經典玩法和佈陣三關，對手是電腦。用電腦的滑鼠和鍵盤玩。
