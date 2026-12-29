@@ -34,8 +34,8 @@
 <article>
 <h2>即時對戰：三路演武</h2>
 <p>你是一名武將，和電腦的武將各守一邊，靠輕擊連段、重擊、無雙帶著小兵推三路，先拆掉對方主堡就贏；另有演武場一招一招看招式。用電腦的滑鼠和鍵盤玩。</p>
-<p><a class="go" href="games/rts-three-lane/v3.0/index.html">開始玩（v3.0）</a></p>
-<p class="s"><a href="games/rts-three-lane/v3.0/README.md">玩法和 Agent 說明</a><br>舊版：<a href="games/rts-three-lane/v2.9/index.html">v2.9</a> <a href="games/rts-three-lane/v2.8/index.html">v2.8</a></p>
+<p><a class="go" href="games/rts-three-lane/v3.1/index.html">開始玩（v3.1）</a></p>
+<p class="s"><a href="games/rts-three-lane/v3.1/README.md">玩法和 Agent 說明</a><br>舊版：<a href="games/rts-three-lane/v3.0/index.html">v3.0</a> <a href="games/rts-three-lane/v2.9/index.html">v2.9</a> <a href="games/rts-three-lane/v2.8/index.html">v2.8</a></p>
 </article>
 <article>
 <h2>送兵對戰</h2>
@@ -50,6 +50,18 @@
 <p class="s"><a href="games/step-survivor/v2/README.md">玩法和 Agent 說明</a></p>
 </article>
 </main>
+<div class="s">會匿名記錄遊玩次數和時間，用來改進遊戲。<button id="rec" type="button">不要記錄我</button> <span id="recS"></span></div>
+<script>
+(function () {
+  var b = document.getElementById('rec'), s = document.getElementById('recS'), K = 'playlog.off', M = 'playlog.me';
+  function 畫() { var off = localStorage.getItem(K) === '1'; b.textContent = off ? '可以記錄我' : '不要記錄我'; s.textContent = off ? '現在不會記錄你。' : ''; }
+  try {
+    var m = /[?&]me=([01])(?:&|$)/.exec(location.search); if (m) { if (m[1] === '1') localStorage.setItem(M, '1'); else localStorage.removeItem(M); }
+    b.onclick = function () { if (localStorage.getItem(K) === '1') localStorage.removeItem(K); else localStorage.setItem(K, '1'); 畫(); };
+    畫();
+  } catch (e) { b.style.display = 'none'; s.textContent = '這個瀏覽器不能存設定，所以不會記錄你。'; }
+})();
+</script>
 <div class="s">給 Agent：先讀 <a href="llms.txt">llms.txt</a>。</div>
 </body>
 </html>

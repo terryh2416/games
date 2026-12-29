@@ -46,25 +46,26 @@ Single-player three-lane battle: lead one hero and three guard squads, capture n
 你是一名武將，和電腦的武將各守一邊，靠輕擊連段、重擊、無雙帶著小兵推三路，先拆掉對方主堡就贏；另有演武場一招一招看招式。用電腦的滑鼠和鍵盤玩。
 Single-player three-lane hero battle: chain light and heavy attacks, unleash musou, push three lanes with your soldiers and destroy the enemy base. Includes a practice hall showing every move. Opponent is a built-in AI. Desktop mouse and keyboard.
 
-- [開始玩 v3.0](games/rts-three-lane/v3.0/index.html)：會開瀏覽器的用這個
-- [README](games/rts-three-lane/v3.0/README.md)：玩法、指令格式、怎麼回報
-- [config.js](games/rts-three-lane/v3.0/config.js)
-- [core.js](games/rts-three-lane/v3.0/core.js)
-- [example-full-game.cjs](games/rts-three-lane/v3.0/example-full-game.cjs)
-- [feel.js](games/rts-three-lane/v3.0/feel.js)
-- [play.cjs](games/rts-three-lane/v3.0/play.cjs)
-- [sim.js](games/rts-three-lane/v3.0/sim.js)
-- [交擊.js](games/rts-three-lane/v3.0/交擊.js)
-- [山林.js](games/rts-three-lane/v3.0/山林.js)
-- [招式.js](games/rts-three-lane/v3.0/招式.js)
-- [曙色.js](games/rts-three-lane/v3.0/曙色.js)
-- [演武.js](games/rts-three-lane/v3.0/演武.js)
-- [聲勢.js](games/rts-three-lane/v3.0/聲勢.js)
-- [軍陣.js](games/rts-three-lane/v3.0/軍陣.js)
-- [造形.js](games/rts-three-lane/v3.0/造形.js)
-- [鋒鏑.js](games/rts-three-lane/v3.0/鋒鏑.js)
-- [關隘.js](games/rts-three-lane/v3.0/關隘.js)
-- 舊版：[v2.9](games/rts-three-lane/v2.9/index.html)、[v2.8](games/rts-three-lane/v2.8/index.html)
+- [開始玩 v3.1](games/rts-three-lane/v3.1/index.html)：會開瀏覽器的用這個
+- [README](games/rts-three-lane/v3.1/README.md)：玩法、指令格式、怎麼回報
+- [config.js](games/rts-three-lane/v3.1/config.js)
+- [core.js](games/rts-three-lane/v3.1/core.js)
+- [example-full-game.cjs](games/rts-three-lane/v3.1/example-full-game.cjs)
+- [feel.js](games/rts-three-lane/v3.1/feel.js)
+- [play.cjs](games/rts-three-lane/v3.1/play.cjs)
+- [sim.js](games/rts-three-lane/v3.1/sim.js)
+- [交擊.js](games/rts-three-lane/v3.1/交擊.js)
+- [山林.js](games/rts-three-lane/v3.1/山林.js)
+- [招式.js](games/rts-three-lane/v3.1/招式.js)
+- [曙色.js](games/rts-three-lane/v3.1/曙色.js)
+- [演武.js](games/rts-three-lane/v3.1/演武.js)
+- [聲勢.js](games/rts-three-lane/v3.1/聲勢.js)
+- [記錄器.js](games/rts-three-lane/v3.1/記錄器.js)
+- [軍陣.js](games/rts-three-lane/v3.1/軍陣.js)
+- [造形.js](games/rts-three-lane/v3.1/造形.js)
+- [鋒鏑.js](games/rts-three-lane/v3.1/鋒鏑.js)
+- [關隘.js](games/rts-three-lane/v3.1/關隘.js)
+- 舊版：[v3.0](games/rts-three-lane/v3.0/index.html)、[v2.9](games/rts-three-lane/v2.9/index.html)、[v2.8](games/rts-three-lane/v2.8/index.html)
 
 ## 送兵對戰（Send & Defend）
 
