@@ -41,6 +41,8 @@ Single-player three-lane battle: lead one hero and three guard squads, capture n
 - [鋒鏑.js](games/rts-big-map/v5.3/鋒鏑.js)
 - [關山.js](games/rts-big-map/v5.3/關山.js)
 - [關隘.js](games/rts-big-map/v5.3/關隘.js)
+- [操作全表](games/rts-big-map/teach/t1/全表.html)：每個操作能做什麼
+- 教學影片：[第一次玩](games/rts-big-map/teach/t1/第1章-第一次玩.mp4)、[走路和出招](games/rts-big-map/teach/t1/第2章-走路和出招.mp4)、[精鐵和科技](games/rts-big-map/teach/t1/第3章-精鐵和科技.mp4)、[後備兵和補親衛](games/rts-big-map/teach/t1/第4章-後備兵和補親衛.mp4)、[四種親衛的F招](games/rts-big-map/teach/t1/第5章-四種親衛的F招.mp4)、[馬場和投石場](games/rts-big-map/teach/t1/第6章-馬場和投石場.mp4)、[派兵到上中下路](games/rts-big-map/teach/t1/第8章-派兵到上中下路.mp4)、[援將、喝水和回城](games/rts-big-map/teach/t1/第9章-援將、喝水和回城.mp4)、[象王](games/rts-big-map/teach/t1/第10章-象王.mp4)、[拆塔和勝負](games/rts-big-map/teach/t1/第11章-拆塔和勝負.mp4)
 - 舊版：[v4.7](games/rts-big-map/v4.7/index.html)、[v4.6](games/rts-big-map/v4.6/index.html)、[v4.3](games/rts-big-map/v4.3/index.html)、[v3](games/rts-big-map/v3/index.html)
 
 ## 即時對戰：三路演武（RTS Three Lane）

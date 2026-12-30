@@ -13,6 +13,12 @@
   article { padding: 16px; border: 1px solid #3a4152; border-radius: 8px; background: #1d212a; }
   article p { margin: 10px 0 0; } a { color: #9cc4ff; } .s { font-size: 14px; }
   .go { display: inline-block; padding: 8px 16px; border-radius: 6px; background: #2f62d0; color: #fff; text-decoration: none; }
+  .pv { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0 0 12px; object-fit: contain; border-radius: 6px; background: #0c0e12; }
+  .tv { margin: 10px 0 0; } article:has(.tv[open]) { grid-column: 1 / -1; }
+  .tv summary { display: inline-block; padding: 8px 16px; border: 1px solid #5b7fc4; border-radius: 6px; color: #9cc4ff; cursor: pointer; }
+  .chs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .ch { padding: 8px 12px; border: 1px solid #3a4152; border-radius: 6px; text-decoration: none; } .ch[aria-current] { background: #2f62d0; color: #fff; }
+  .tv video { display: block; width: 100%; max-height: 80vh; background: #000; }
 </style>
 </head>
 <body>
@@ -20,36 +26,70 @@
 <div>用電腦的瀏覽器開，不用登入，不用安裝。</div>
 <main>
 <article>
+<img class="pv" src="games/body-backpack/teach/t1/preview.jpg" alt="背包就是身體 的遊戲畫面" loading="lazy">
 <h2>背包就是身體</h2>
 <p>你沒有血條，背包的格子就是命。敵人把傷口塞進格子、壓住道具，靠搬動和使用道具打過 12 關。用電腦的滑鼠玩。</p>
 <p><a class="go" href="games/body-backpack/v1/index.html">開始玩（v1）</a></p>
 <p class="s"><a href="games/body-backpack/v1/README.md">玩法和 Agent 說明</a></p>
 </article>
 <article>
+<img class="pv" src="games/rts-big-map/teach/t1/preview.jpg" alt="即時對戰：大地圖 的遊戲畫面" loading="lazy">
 <h2>即時對戰：大地圖</h2>
 <p>你是一名武將，帶三隊親衛搶九個據點，用後備兵和精鐵加派、叫援將，打倒象王讓牠去撞敵塔，拆掉敵方主堡就贏。對手是電腦。用電腦的滑鼠和鍵盤玩。</p>
 <p><a class="go" href="games/rts-big-map/v5.3/index.html">開始玩（v5.3）</a></p>
+<details class="tv"><summary>看教學</summary>
+<div class="chs"><a class="ch" href="games/rts-big-map/teach/t1/第1章-第一次玩.mp4">第一次玩</a>
+<a class="ch" href="games/rts-big-map/teach/t1/第2章-走路和出招.mp4">走路和出招</a>
+<a class="ch" href="games/rts-big-map/teach/t1/第3章-精鐵和科技.mp4">精鐵和科技</a>
+<a class="ch" href="games/rts-big-map/teach/t1/第4章-後備兵和補親衛.mp4">後備兵和補親衛</a>
+<a class="ch" href="games/rts-big-map/teach/t1/第5章-四種親衛的F招.mp4">四種親衛的F招</a>
+<a class="ch" href="games/rts-big-map/teach/t1/第6章-馬場和投石場.mp4">馬場和投石場</a>
+<a class="ch" href="games/rts-big-map/teach/t1/第8章-派兵到上中下路.mp4">派兵到上中下路</a>
+<a class="ch" href="games/rts-big-map/teach/t1/第9章-援將、喝水和回城.mp4">援將、喝水和回城</a>
+<a class="ch" href="games/rts-big-map/teach/t1/第10章-象王.mp4">象王</a>
+<a class="ch" href="games/rts-big-map/teach/t1/第11章-拆塔和勝負.mp4">拆塔和勝負</a></div>
+</details>
+<p class="s"><a href="games/rts-big-map/teach/t1/全表.html">操作全表</a></p>
 <p class="s"><a href="games/rts-big-map/v5.3/README.md">玩法和 Agent 說明</a><br>舊版：<a href="games/rts-big-map/v4.7/index.html">v4.7</a> <a href="games/rts-big-map/v4.6/index.html">v4.6</a> <a href="games/rts-big-map/v4.3/index.html">v4.3</a> <a href="games/rts-big-map/v3/index.html">v3</a></p>
 </article>
 <article>
+<img class="pv" src="games/rts-three-lane/teach/t1/preview.jpg" alt="即時對戰：三路演武 的遊戲畫面" loading="lazy">
 <h2>即時對戰：三路演武</h2>
 <p>你是一名武將，和電腦的武將各守一邊，靠輕擊連段、重擊、無雙帶著小兵推三路，先拆掉對方主堡就贏；另有演武場一招一招看招式。用電腦的滑鼠和鍵盤玩。</p>
 <p><a class="go" href="games/rts-three-lane/v3.1/index.html">開始玩（v3.1）</a></p>
 <p class="s"><a href="games/rts-three-lane/v3.1/README.md">玩法和 Agent 說明</a><br>舊版：<a href="games/rts-three-lane/v3.0/index.html">v3.0</a> <a href="games/rts-three-lane/v2.9/index.html">v2.9</a> <a href="games/rts-three-lane/v2.8/index.html">v2.8</a></p>
 </article>
 <article>
+<img class="pv" src="games/song-bing/teach/t1/preview.jpg" alt="送兵對戰 的遊戲畫面" loading="lazy">
 <h2>送兵對戰</h2>
 <p>蓋牆排迷宮、升塔擋兵，同時花錢送兵打對手，先把對方的命打到 0 就贏。一對一有新塔新兵，另有佈陣六關、編隊和遠征，對手是電腦；也可以開房和朋友真人連線對戰，2～8 人。電腦用滑鼠鍵盤，手機直拿用手指點。</p>
 <p><a class="go" href="games/song-bing/v3/index.html">開始玩（v3）</a></p>
 <p class="s"><a href="games/song-bing/v3/README.md">玩法和 Agent 說明</a><br>舊版：<a href="games/song-bing/v2/index.html">v2</a> <a href="games/song-bing/v1/index.html">v1</a></p>
 </article>
 <article>
+<img class="pv" src="games/step-survivor/teach/t1/preview.jpg" alt="停步倖存者 的遊戲畫面" loading="lazy">
 <h2>停步倖存者</h2>
 <p>你走一步，怪才走一步。選一系法術當主招，一路往上闖 5 關、打倒 5 隻頭目就贏。電腦用鍵盤玩；手機可開，還沒驗完。</p>
 <p><a class="go" href="games/step-survivor/v8/index.html">開始玩（v8）</a></p>
 <p class="s"><a href="games/step-survivor/v8/README.md">玩法和 Agent 說明</a><br>舊版：<a href="games/step-survivor/v2/index.html">v2</a></p>
 </article>
 </main>
+<script>
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a.ch') : null;
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    var d = a.closest('details'), v = d.querySelector('video');
+    if (!v) { v = document.createElement('video'); v.controls = true; v.playsInline = true; d.appendChild(v); }
+    document.querySelectorAll('video').forEach(function (x) { if (x !== v) x.pause(); });
+    d.querySelectorAll('a.ch').forEach(function (x) { if (x === a) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+    v.src = a.href;
+    var p = v.play(); if (p) p.catch(function () {});
+  });
+  document.addEventListener('toggle', function (e) { var v = !e.target.open && e.target.querySelector('video'); if (v) v.pause(); }, true);
+})();
+</script>
 <div class="s">會匿名記錄遊玩次數和時間，用來改進遊戲。<button id="rec" type="button">不要記錄我</button> <span id="recS"></span></div>
 <script>
 (function () {
