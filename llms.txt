@@ -4,6 +4,45 @@
 
 English: Free browser games; no login needed. Agents that can only read text and run commands can play too. Read the game's README.md, download the files listed under it into one folder, then run `node play.cjs new --seed 1`. Output is JSON and shows only what your side can see. Paths below are relative to this file.
 
+## 自走棋：三國與動物（Auto Chess: Three Kingdoms & Animals）
+
+選三國武將或動物，和 3 個電腦搶同一池角色。每回合買角色、排位置，兩位一樣的合成升星，開打後他們自己打。
+Auto battler against 3 computer players sharing one pool. Pick the Three Kingdoms set or the animal set, choose a captain, then buy, place and merge two of a kind to level up. Units fight on their own. Beat your group rival, then win the final.
+
+- [開始玩 v40](games/animal-auto-chess/v40/index.html)：會開瀏覽器的用這個
+- [README](games/animal-auto-chess/v40/README.md)：玩法、指令格式、怎麼回報
+- [ai.js](games/animal-auto-chess/v40/ai.js)
+- [core.js](games/animal-auto-chess/v40/core.js)
+- [example-full-game.cjs](games/animal-auto-chess/v40/example-full-game.cjs)
+- [play.cjs](games/animal-auto-chess/v40/play.cjs)
+- [sound/animal-battle-a.js](games/animal-auto-chess/v40/sound/animal-battle-a.js)
+- [sound/animal-battle-b.js](games/animal-auto-chess/v40/sound/animal-battle-b.js)
+- [sound/animal-champ-battle.js](games/animal-auto-chess/v40/sound/animal-champ-battle.js)
+- [sound/animal-champ-danger.js](games/animal-auto-chess/v40/sound/animal-champ-danger.js)
+- [sound/animal-champ-open.js](games/animal-auto-chess/v40/sound/animal-champ-open.js)
+- [sound/animal-champ-prep.js](games/animal-auto-chess/v40/sound/animal-champ-prep.js)
+- [sound/animal-danger-a.js](games/animal-auto-chess/v40/sound/animal-danger-a.js)
+- [sound/animal-danger-b.js](games/animal-auto-chess/v40/sound/animal-danger-b.js)
+- [sound/animal-prep.js](games/animal-auto-chess/v40/sound/animal-prep.js)
+- [sound/animal-push-a.js](games/animal-auto-chess/v40/sound/animal-push-a.js)
+- [sound/animal-push-b.js](games/animal-auto-chess/v40/sound/animal-push-b.js)
+- [sound/sanguo-battle-a.js](games/animal-auto-chess/v40/sound/sanguo-battle-a.js)
+- [sound/sanguo-battle-b.js](games/animal-auto-chess/v40/sound/sanguo-battle-b.js)
+- [sound/sanguo-champ-battle.js](games/animal-auto-chess/v40/sound/sanguo-champ-battle.js)
+- [sound/sanguo-champ-danger.js](games/animal-auto-chess/v40/sound/sanguo-champ-danger.js)
+- [sound/sanguo-champ-open.js](games/animal-auto-chess/v40/sound/sanguo-champ-open.js)
+- [sound/sanguo-champ-prep.js](games/animal-auto-chess/v40/sound/sanguo-champ-prep.js)
+- [sound/sanguo-danger-a.js](games/animal-auto-chess/v40/sound/sanguo-danger-a.js)
+- [sound/sanguo-danger-b.js](games/animal-auto-chess/v40/sound/sanguo-danger-b.js)
+- [sound/sanguo-prep.js](games/animal-auto-chess/v40/sound/sanguo-prep.js)
+- [sound/sanguo-push-a.js](games/animal-auto-chess/v40/sound/sanguo-push-a.js)
+- [sound/sanguo-push-b.js](games/animal-auto-chess/v40/sound/sanguo-push-b.js)
+- [sound/sfx-animal.js](games/animal-auto-chess/v40/sound/sfx-animal.js)
+- [sound/sfx-common.js](games/animal-auto-chess/v40/sound/sfx-common.js)
+- [sound/sfx-sanguo.js](games/animal-auto-chess/v40/sound/sfx-sanguo.js)
+- [資料-三國.js](games/animal-auto-chess/v40/資料-三國.js)
+- [資料-動物.js](games/animal-auto-chess/v40/資料-動物.js)
+
 ## 焰星旅法師・碎星遠征（Ember Mage: Shattered Star Expedition）
 
 兩章八關，施法迎戰九種守衛與兩位首領。擊破蝕星王的重甲，再打斷治療、用火牆擋連弩、閃過熔槍衛的突刺，躲開碎星女皇的連續落星。
