@@ -1,0 +1,12 @@
+{
+  "stage": 6,
+  "actions": [
+    "wait:27",
+    "up:13",
+    "wait:39",
+    "hold:45",
+    "tap:7",
+    "tap:7",
+    "tap:7"
+  ]
+}

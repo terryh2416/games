@@ -4,6 +4,19 @@
 
 English: Free browser games; no login needed. Agents that can only read text and run commands can play too. Read the game's README.md, download the files listed under it into one folder, then run `node play.cjs new --seed 1`. Output is JSON and shows only what your side can see. Paths below are relative to this file.
 
+## 焰星旅法師・碎星遠征（Ember Mage: Shattered Star Expedition）
+
+兩章八關，施法迎戰九種守衛與兩位首領。擊破蝕星王的重甲，再打斷治療、用火牆擋連弩、閃過熔槍衛的突刺，躲開碎星女皇的連續落星。
+Cast on the move through eight stages in two chapters. Fight nine enemy types and two bosses. Crack the Eclipse King’s armor, interrupt healers, block four-shot volleys, dodge piercing lunges and escape the Shattered Star Empress’s twin meteors.
+
+- [開始玩 v1](games/ember-mage/v1/index.html)：會開瀏覽器的用這個
+- [README](games/ember-mage/v1/README.md)：玩法、指令格式、怎麼回報
+- [core.js](games/ember-mage/v1/core.js)
+- [example.json](games/ember-mage/v1/example.json)
+- [play.cjs](games/ember-mage/v1/play.cjs)
+- [操作全表](games/ember-mage/teach/t1/全表.html)：每個操作能做什麼
+- 教學影片：[踏上暮橋](games/ember-mage/teach/t1/第1章-踏上暮橋.mp4)、[破甲與防守](games/ember-mage/teach/t1/第2章-破甲與防守.mp4)、[瞄準和觸控](games/ember-mage/teach/t1/第3章-瞄準和觸控.mp4)、[翠枝渡與霜弩堡](games/ember-mage/teach/t1/第4章-翠枝渡與霜弩堡.mp4)、[熔脊關與星墜天穹](games/ember-mage/teach/t1/第5章-熔脊關與星墜天穹.mp4)、[全螢幕與繼續遊戲](games/ember-mage/teach/t1/第6章-全螢幕與繼續遊戲.mp4)
+
 ## 即時對戰：大地圖（RTS Big Map）
 
 你是一名武將，帶三隊親衛搶九個據點，用後備兵和精鐵加派、叫援將，打倒象王讓牠去撞敵塔，拆掉敵方主堡就贏。對手是電腦。用電腦的滑鼠和鍵盤玩。
