@@ -22,30 +22,37 @@ Cast on the move through eight stages in two chapters. Fight nine enemy types an
 你是一名武將，帶三隊親衛搶九個據點，用後備兵和精鐵加派、叫援將，打倒象王讓牠去撞敵塔，拆掉敵方主堡就贏。對手是電腦。用電腦的滑鼠和鍵盤玩。
 Single-player three-lane battle: lead one hero and three guard squads, capture nine strongholds, spend reserves and iron, destroy the enemy base. Opponent is a built-in AI. Desktop mouse and keyboard.
 
-- [開始玩 v5.3](games/rts-big-map/v5.3/index.html)：會開瀏覽器的用這個
-- [README](games/rts-big-map/v5.3/README.md)：玩法、指令格式、怎麼回報
-- [config.js](games/rts-big-map/v5.3/config.js)
-- [core.js](games/rts-big-map/v5.3/core.js)
-- [example-full-game.cjs](games/rts-big-map/v5.3/example-full-game.cjs)
-- [feel.js](games/rts-big-map/v5.3/feel.js)
-- [play.cjs](games/rts-big-map/v5.3/play.cjs)
-- [sim.js](games/rts-big-map/v5.3/sim.js)
-- [交擊.js](games/rts-big-map/v5.3/交擊.js)
-- [六招.js](games/rts-big-map/v5.3/六招.js)
-- [山林.js](games/rts-big-map/v5.3/山林.js)
-- [招式.js](games/rts-big-map/v5.3/招式.js)
-- [曙色.js](games/rts-big-map/v5.3/曙色.js)
-- [演武.js](games/rts-big-map/v5.3/演武.js)
-- [聲勢.js](games/rts-big-map/v5.3/聲勢.js)
-- [象王.js](games/rts-big-map/v5.3/象王.js)
-- [軍陣.js](games/rts-big-map/v5.3/軍陣.js)
-- [造形.js](games/rts-big-map/v5.3/造形.js)
-- [鋒鏑.js](games/rts-big-map/v5.3/鋒鏑.js)
-- [關山.js](games/rts-big-map/v5.3/關山.js)
-- [關隘.js](games/rts-big-map/v5.3/關隘.js)
+- [開始玩 v5.11](games/rts-big-map/v5.11/index.html)：會開瀏覽器的用這個
+- [README](games/rts-big-map/v5.11/README.md)：玩法、指令格式、怎麼回報
+- [config.js](games/rts-big-map/v5.11/config.js)
+- [core.js](games/rts-big-map/v5.11/core.js)
+- [example-full-game.cjs](games/rts-big-map/v5.11/example-full-game.cjs)
+- [feel.js](games/rts-big-map/v5.11/feel.js)
+- [play.cjs](games/rts-big-map/v5.11/play.cjs)
+- [sim.js](games/rts-big-map/v5.11/sim.js)
+- [sound.js](games/rts-big-map/v5.11/sound.js)
+- [交擊.js](games/rts-big-map/v5.11/交擊.js)
+- [六招.js](games/rts-big-map/v5.11/六招.js)
+- [山林.js](games/rts-big-map/v5.11/山林.js)
+- [招圖.js](games/rts-big-map/v5.11/招圖.js)
+- [招式.js](games/rts-big-map/v5.11/招式.js)
+- [曙色.js](games/rts-big-map/v5.11/曙色.js)
+- [演武.js](games/rts-big-map/v5.11/演武.js)
+- [聲勢.js](games/rts-big-map/v5.11/聲勢.js)
+- [聲音.js](games/rts-big-map/v5.11/聲音.js)
+- [聲音/配樂乙.js](games/rts-big-map/v5.11/聲音/配樂乙.js)
+- [聲音/配樂甲.js](games/rts-big-map/v5.11/聲音/配樂甲.js)
+- [聲音/音效.js](games/rts-big-map/v5.11/聲音/音效.js)
+- [血條.js](games/rts-big-map/v5.11/血條.js)
+- [象王.js](games/rts-big-map/v5.11/象王.js)
+- [軍陣.js](games/rts-big-map/v5.11/軍陣.js)
+- [造形.js](games/rts-big-map/v5.11/造形.js)
+- [鋒鏑.js](games/rts-big-map/v5.11/鋒鏑.js)
+- [關山.js](games/rts-big-map/v5.11/關山.js)
+- [關隘.js](games/rts-big-map/v5.11/關隘.js)
 - [操作全表](games/rts-big-map/teach/t1/全表.html)：每個操作能做什麼
 - 教學影片：[第一次玩](games/rts-big-map/teach/t1/第1章-第一次玩.mp4)、[走路和出招](games/rts-big-map/teach/t1/第2章-走路和出招.mp4)、[精鐵和科技](games/rts-big-map/teach/t1/第3章-精鐵和科技.mp4)、[後備兵和補親衛](games/rts-big-map/teach/t1/第4章-後備兵和補親衛.mp4)、[四種親衛的F招](games/rts-big-map/teach/t1/第5章-四種親衛的F招.mp4)、[馬場和投石場](games/rts-big-map/teach/t1/第6章-馬場和投石場.mp4)、[派兵到上中下路](games/rts-big-map/teach/t1/第8章-派兵到上中下路.mp4)、[援將、喝水和回城](games/rts-big-map/teach/t1/第9章-援將、喝水和回城.mp4)、[象王](games/rts-big-map/teach/t1/第10章-象王.mp4)、[拆塔和勝負](games/rts-big-map/teach/t1/第11章-拆塔和勝負.mp4)
-- 舊版：[v4.7](games/rts-big-map/v4.7/index.html)、[v4.6](games/rts-big-map/v4.6/index.html)、[v4.3](games/rts-big-map/v4.3/index.html)、[v3](games/rts-big-map/v3/index.html)
+- 舊版：[v5.3](games/rts-big-map/v5.3/index.html)、[v4.7](games/rts-big-map/v4.7/index.html)、[v4.6](games/rts-big-map/v4.6/index.html)、[v4.3](games/rts-big-map/v4.3/index.html)、[v3](games/rts-big-map/v3/index.html)
 
 ## 即時對戰：三路演武（RTS Three Lane）
 

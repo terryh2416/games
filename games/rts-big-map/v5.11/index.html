@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>即時對戰大地圖 v5.11 ‧ 關山列陣</title>
+<meta name="description" content="三路對戰：帶親衛搶據點、分配後備兵、推塔，拆掉敵方主堡就贏。地圖有迷霧。">
+<style>
+  html, body { margin: 0; height: 100%; background: #14161b; color: #e6e6e6; font: 14px/1.4 system-ui, "Microsoft JhengHei", sans-serif; overflow: hidden; }
+  #wrap { display: flex; height: 100%; }
+  #view { position: relative; flex: 1 1 0; min-width: 0; height: 100%; }
+  #cv { width: 100%; height: 100%; display: block; background: #26301f; cursor: crosshair; outline: none; }
+  #panel { width: 320px; flex: none; padding: 5px 8px; box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; background: #14171e; border-left: 1px solid #6b5a2a; }
+  h3 { margin: 6px 0 2px; font-size: 14px; color: #9fc3ff; }
+  summary { cursor: pointer; margin: 3px 0; font-weight: bold; color: #9fc3ff; }
+  button { background: #2c3340; color: #eee; border: 1px solid #4a5468; border-radius: 4px; padding: 3px 7px; margin: 2px 1px; cursor: pointer; font: inherit; }
+  button.on { background: #3d6db5; border-color: #7aa7ee; }
+  button:disabled { opacity: .4; cursor: default; }
+  .row { margin: 3px 0; }
+  .muted { color: #8a93a3; font-size: 12px; }
+  #mode { font-size: 16px; font-weight: bold; }
+  #overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.6); font-size: 40px; flex-direction: column; gap: 16px; z-index: 20; }
+  #overlay button { font-size: 18px; }
+  .bar { height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: #6cc070; }
+  input[type=number] { width: 70px; background: #222; color: #eee; border: 1px solid #555; }
+  /* 上方中間資訊條、下方中間技能格、右側面板 */
+  .cOk { color: #8dff8d; } .cCd { color: #c4c8d0; } .cNo { color: #7a808c; }   /* 可用綠、冷卻灰、未學暗灰 */
+  #topcol { position: absolute; left: 150px; right: 270px; top: 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; z-index: 12; }
+  #hud { background: rgba(12,14,20,.88); border: 1px solid #a58a3c; color: #ffe08a; padding: 5px 12px; border-radius: 8px; font-size: 17px; font-weight: bold; line-height: 1.35; max-width: 100%; box-sizing: border-box; }
+  #hud .r { display: flex; gap: 2px 12px; align-items: center; justify-content: center; flex-wrap: wrap; white-space: nowrap; }
+  #hud .big { font-size: 23px; } #hud .wave { font-size: 22px; color: #ffd21f; } #hud small { font-size: 13px; font-weight: normal; color: #cdbb85; }
+  #hud .bar { display: inline-block; width: 90px; height: 9px; } #hud .drain { color: #ffb45e; font-size: 16px; }
+  .mor { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+  #hud .mor .bar { width: 56px; height: 6px; position: relative; }
+  #skbar { position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 4; pointer-events: none; font-weight: bold; }
+  #skbar .sb { width: 112px; height: 98px; box-sizing: border-box; background: rgba(12,14,20,.9); border: 3px solid #a58a3c; border-radius: 8px; color: #fff; padding: 2px; font-size: 18px; line-height: 1.25; text-align: center; white-space: nowrap; overflow: hidden; }
+  #skbar .sb.off { border-color: #555; color: #888; background: rgba(12,14,20,.75); }
+  #skbar .sb.can { border-color: #8dff8d; box-shadow: 0 0 10px 3px rgba(141,255,141,.7); pointer-events: auto; cursor: pointer; }
+  #skbar .sb.sqd { width: 124px; border-color: #6fb4ff; } #skbar .sb.sqd.off { border-color: #555; }
+  #skbar .s { font-size: 17px; line-height: 32px; height: 32px; } #skbar .s.cd { font-size: 32px; color: #fff; }
+  #skbar .up { font-size: 15px; color: #8dff8d; height: 19px; } #skbar .dots { font-size: 11px; line-height: 13px; color: #ffd860; letter-spacing: 1px; }
+  #help { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; background: rgba(10,12,16,.75); font-size: 13px; line-height: 18px; pointer-events: none; text-align: center; white-space: nowrap; overflow: hidden; }
+  #btnCtl { position: absolute; left: 10px; bottom: 34px; z-index: 3; font-size: 14px; padding: 4px 6px; margin: 0; max-width: 156px; }
+  #lockHint { position: absolute; left: 50%; bottom: 140px; transform: translateX(-50%); display: none; white-space: nowrap; pointer-events: none; z-index: 4; font-size: 18px; font-weight: bold; line-height: 1.3; padding: 3px 14px; border-radius: 6px; background: rgba(12,14,20,.88); border: 2px solid #ffd860; color: #ffd860; }
+  #lockHint.free { border-color: #8dff8d; color: #8dff8d; }
+  #eleBar { pointer-events: none; border-radius: 6px; padding: 3px 12px; background: rgba(12,14,20,.82); border: 1px solid #a58a3c; color: #ffe08a; font-size: 16px; line-height: 24px; white-space: nowrap; }
+  #eleBar.mine { border: 2px solid #8dff8d; color: #fff; font-weight: bold; } #eleBar.foe { border: 2px solid #ff5a4a; } #eleBtn { pointer-events: auto; display: none; margin: 0 0 0 10px; background: #2f7d3a; border-color: #8dff8d; font-weight: bold; } #eleBar.mine #eleBtn { display: inline-block; }
+  #focusHint { pointer-events: auto; border-radius: 6px; padding: 8px 18px; background: #c0392b; color: #fff; font-size: 18px; text-align: center; display: none; cursor: pointer; }
+  #cross { position: absolute; left: 50%; top: 46%; width: 22px; height: 22px; margin: -11px; pointer-events: none; display: none; }
+  #cross:before, #cross:after { content: ''; position: absolute; background: rgba(255,255,255,.95); box-shadow: 0 0 2px 1px rgba(0,0,0,.75); }
+  #cross:before { left: 10px; top: 0; width: 2px; height: 22px; } #cross:after { top: 10px; left: 0; height: 2px; width: 22px; }
+  #mini { position: absolute; right: 10px; top: 8px; width: 250px; height: 204px; box-sizing: border-box; border: 1px solid #555; background: #233; pointer-events: none; }
+  #err { position: absolute; left: 10px; top: 40%; right: 10px; background: #622; padding: 10px; display: none; }
+  #pick, #techBox, #board { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.72); z-index: 25; flex-direction: column; gap: 10px; color: #eee; }
+  #techBox { background: rgba(0,0,0,.35); } #techBox, #board { right: 320px; pointer-events: none; } #techBox .inner, #board .inner { pointer-events: auto; box-sizing: border-box; }   /* 不蓋右側；點視窗外的地圖照樣能鎖滑鼠 */
+  #pick .cards { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  #pick .card { width: 230px; padding: 12px; border: 2px solid #666; border-radius: 8px; background: #222; cursor: pointer; font-size: 14px; line-height: 1.5; }
+  #pick .card.on, #pick .dbtn.on { border-color: #ffd860; background: #3a3320; }
+  #pick .dbtn { font-size: 18px; padding: 6px 18px; border: 2px solid #666; background: #222; color: #eee; }
+  #techBox .inner, #board .inner { background: #1c1c1c; border: 1px solid #555; border-radius: 8px; padding: 14px 18px; max-width: 960px; max-height: 90vh; overflow: auto; font-size: 14px; }
+  #techBox .cols { display: flex; gap: 14px; flex-wrap: wrap; }
+  #techBox .cols > div { flex: 1; min-width: 220px; }
+  #techBox button.it { display: block; width: 100%; text-align: left; margin: 3px 0; }
+  #techBox button.it.done { opacity: 1; background: #24482c; border-color: #58a868; }
+  #techBox button.it.next:not(:disabled) { background: #5a4a18; border-color: #ffd860; }
+  #techBox .why { color: #ffb0a5; font-size: 12px; }
+  #board table { border-collapse: collapse; } #board td, #board th { padding: 4px 12px; border-bottom: 1px solid #444; text-align: left; }
+  #menu { pointer-events: auto; align-self: flex-start; margin-left: -140px; width: 445px; box-sizing: border-box; display: none; background: #1c1c1c; border: 1px solid #a58a3c; border-radius: 8px; padding: 8px 12px; }
+  #menu button { min-width: 132px; text-align: left; } .why { color: #ffb0a5; font-size: 12px; }
+  #alerts .hit { background: #e01010; font-size: 17px; animation: hitBlink .7s infinite alternate; } #alerts .got { background: rgba(30,80,200,.9); } @keyframes hitBlink { from { opacity: 1; } to { opacity: .45; } }
+  #hurt { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 130px 45px rgba(255,0,0,.85); }
+  #alerts { position: absolute; right: 10px; top: 220px; width: 250px; pointer-events: none; } #alerts div { background: rgba(150,30,20,.85); color: #fff; font-weight: bold; padding: 5px 10px; margin-bottom: 4px; border-radius: 4px; }
+  #nextWave { font-size: 26px; font-weight: bold; line-height: 32px; color: #ffd21f; }
+  #panel h3 { margin: 2px 0 1px; font-size: 17px; line-height: 21px; }
+  .sk, .sq { display: flex; justify-content: space-between; align-items: center; white-space: nowrap; font-size: 18px; font-weight: bold; }
+  .sk { height: 26px; padding: 0 5px; border-radius: 4px; } .sk small { font-size: 13px; color: #ffd860; } .sk .st, .sq .st { font-size: 17px; } .sk .nm { color: #fff; } .sk.off .nm { color: #7a808c; }
+  .sk.can { cursor: pointer; background: rgba(60,130,60,.3); } .sk .up { color: #8dff8d; }
+  .sq { height: 32px; box-sizing: border-box; margin-bottom: 2px; padding: 0 6px; border: 2px solid #333a47; border-radius: 6px; color: #fff; } .sq.on { border-color: #8dff8d; background: #24482c; } .sq.none { color: #7a808c; }
+  #bigs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 5px 0; }
+  #bigs button { margin: 0; height: 50px; padding: 0 2px; border: 2px solid #7aa7ee; border-radius: 8px; background: #1f4a86; color: #fff; font-size: 20px; font-weight: bold; line-height: 1.15; white-space: nowrap; }
+  #bigs button.gold { background: #6a5312; border-color: #ffd860; box-shadow: 0 0 8px 1px rgba(255,216,96,.6); } #bigs small { display: block; font-size: 14px; color: #dce8ff; }
+  #cmds .c { display: flex; gap: 4px; align-items: center; margin-bottom: 4px; } #cmds .c > span { flex: 0 0 66px; font-size: 18px; font-weight: bold; white-space: nowrap; }
+  #cmds .c button { flex: 1 1 0; margin: 0; height: 36px; padding: 0 2px; font-size: 18px; font-weight: bold; white-space: nowrap; background: #2f3a4e; border: 1px solid #7d8cab; }
+  #cmds .c button:disabled { opacity: 1; color: #8a909c; background: #1d212a; border-color: #3a404c; }
+  #cmds .w { min-height: 17px; font-size: 13px; line-height: 17px; margin: -3px 0 1px; color: #ffb0a5; } #cmds .w2 { display: flex; } #cmds .w2 > div { flex: 1 1 0; }
+  #setBox { border-top: 1px solid #444; } #setBox summary { font-weight: normal; color: #8a93a3; margin: 2px 0; }
+  @media (min-width: 1600px) {
+    #topcol { left: 320px; right: 320px; } #menu { margin-left: 0; }
+    #mini { width: 300px; height: 244px; } #alerts { top: 260px; width: 300px; }
+  }
+  #chain { position: fixed; z-index: 6; pointer-events: none; display: none; gap: 3px; align-items: center; transition: none; }
+  #chain .c { width: 18px; height: 14px; border: 2px solid #ddd; border-radius: 3px; background: rgba(0,0,0,.45); box-sizing: border-box; }
+  #chain .e { margin-left: 4px; padding: 1px 6px; border: 2px solid #ffd860; border-radius: 4px; background: rgba(12,14,20,.8); color: #fff; font: bold 13px/16px sans-serif; white-space: nowrap; }
+  #chain .e.buf { animation: chBuf .12s steps(2) infinite; }
+  #chain .e.bad { border-color: #ff3b3b; box-shadow: 0 0 10px 3px rgba(255,59,59,.85); }
+  @keyframes chBuf { 0% { background: #ffd860; color: #000; } 100% { background: rgba(12,14,20,.8); color: #fff; } }
+  #formPop { position: fixed; z-index: 7; pointer-events: none; display: none; transform: translate(-50%, -100%); font: bold 40px/1 sans-serif; text-shadow: 0 0 6px #000, 0 0 3px #000; white-space: nowrap; }
+  #skbar {gap:5px;max-width:96vw}
+  #skbar .sb:not(.sqd){position:relative;width:108px;height:104px;font-size:16px;border-width:2px;background:linear-gradient(#242830f7,#0e1119f7)}
+  #skbar .seal {position:absolute;top:23px;left:22px;width:60px;height:60px;background:center/contain no-repeat;pointer-events:none}
+  #skbar .seal[data-ready="0"]{filter:grayscale(.65) brightness(.4)}
+  #skbar .sb:not(.sqd) .s{position:relative;height:60px;line-height:60px;text-shadow:0 2px 4px black}
+  #skbar .sb:not(.sqd) .cOk{color:transparent;text-shadow:none}
+  #skbar .sb .up:not(:empty)+.dots{display:none}
+  #skbar .sb .up:empty{display:none}
+  #skbar .sb .dots{line-height:17px}
+  #skbar .sb.sqd{height:104px;padding-top:18px}
+  #skbar #sb_h{border-color:#ce8345}
+  @media(max-width:1390px){#btnCtl{bottom:148px;max-width:150px}}
+  @media(max-width:1160px){#skbar{transform:translateX(-50%) scale(.82);transform-origin:bottom}}
+</style>
+<script src="three.min.js"></script>
+<link rel="stylesheet" href="陣前.css"><link rel="stylesheet" href="演武.css"><style>body.study #view>*:not(canvas),body.study #wrap>*:not(#view),body.study>*:not(#wrap):not(#training):not(#demo),body:not(.study) #training,body:not(.study) #demo{display:none!important}</style></head>
+<body>
+<div id="chain"></div><div id="formPop"></div>
+<div id="wrap">
+  <div id="view">
+    <canvas id="cv"></canvas>
+    <div id="cross"></div>
+    <canvas id="mini" width="300" height="244"></canvas>
+    <div id="hurt"></div>
+    <div id="alerts"></div>
+    <div id="topcol"><div id="hud"></div><div id="eleBar"><span id="eleTxt"></span><button id="eleBtn" data-menu="h">選路 H</button></div><div id="focusHint">先用滑鼠點一下地圖，鍵盤才會有反應</div><div id="menu"></div></div>
+    <div id="lockHint"></div>
+    <div id="skbar"></div>
+    <div id="help"></div>
+    <button id="btnCtl">切換操作</button>
+    <div id="err"></div>
+  </div>
+  <div id="panel">
+    <div id="keyDbg" class="muted" style="display:none">最後收到的按鍵：（還沒有）</div>
+    <div id="nextWave"></div>
+    <h3 id="skHead">技能</h3>
+    <div id="skills"></div>
+    <h3>親衛（Z 換隊、G 留守）</h3>
+    <div id="squads"></div>
+    <div id="bigs">
+      <button id="btnTech">科技 P<small id="bsTech"></small></button><button id="btnRecall">回城 B<small id="bsRecall"></small></button>
+      <button id="btnAlly" data-menu="t">援將 T<small id="bsAlly"></small></button><button id="btnBoard">記分板 Tab<small>主堡血、科技</small></button>
+    </div>
+    <div id="cmds"></div>
+    <details id="setBox">
+      <summary>對局設定（重選武將／難度在這裡面）</summary>
+      <div class="row"><button id="btnPick">重選武將／難度</button> <button id="btnReport">複製回報</button> <a id="lnkReport" target="_blank" rel="noopener" style="color:#9cc4ff;white-space:nowrap" href="https://github.com/terryh2416/games/issues/new">開 GitHub 回報單</a></div>
+      <div class="row">種子 <input id="seed" type="number" value="1"> <button id="btnNew">開新局</button></div>
+      <div class="row"><label><input id="spectate" type="checkbox"> 電腦對電腦觀戰</label></div>
+      <div class="row">速度 <select id="speed"><option value="1">1x</option><option value="4">4x</option><option value="16">16x</option></select></div>
+      <div class="row" id="feelRow"></div>
+      <div class="row">音樂音量 <input id="musicVol" type="range" min="0" max="100" step="1"> <span id="musicVolN"></span> <span id="musicMsg" style="color:#ffb27a"></span></div>
+      <div class="row">音效音量 <input id="sfxVol" type="range" min="0" max="100" step="1"> <span id="sfxVolN"></span></div>
+      <div class="row">配樂 <button data-mset="甲">甲　合奏</button> <button data-mset="乙">乙　戰鼓</button></div>
+      <div class="row">滑鼠靈敏度 <input id="mouseSens" type="range" min="20" max="300" step="5"> <span id="mouseSensN"></span></div>
+      <div class="row"><button id="btnSave">下載重播檔</button></div>
+      <details><summary>聲音出處</summary><div id="credit" style="font-size:12px;line-height:1.5"></div></details>
+      <div class="row">載入重播 <input id="file" type="file" accept=".json"></div>
+    </details>
+    <div class="row muted" id="status"></div>
+  </div>
+</div>
+<div id="overlay"><div id="ovText"></div><button id="btnSaveEnd">下載重播檔</button><button id="btnReportEnd">複製回報</button><span style="font-size:18px"> <a id="lnkReportEnd" target="_blank" rel="noopener" style="color:#9cc4ff;white-space:nowrap" href="https://github.com/terryh2416/games/issues/new">開 GitHub 回報單</a></span><div id="ovMsg" style="font-size:16px;min-height:22px"></div><button id="btnAgain">再來一局</button></div>
+<div id="pick">
+  <div class="muster">
+    <div class="brand"><i></i> 即時對戰　／　大地圖 <i></i></div>
+    <h1>關山列陣<span>出征</span></h1>
+    <p class="aim">率親衛爭奪據點，沿三路推進，攻破敵方主堡。<br><small>第一次玩：先帶親衛打鐵礦，開局的守軍比較弱（名牌寫「弱」）。佔下後回線上跟兵線推塔；其他據點強很多，補滿親衛再去。</small></p>
+    <div id="pickCards"></div>
+    <div id="tactics"></div>
+    <div class="order"><strong>親衛</strong><div id="pickSq"></div></div>
+    <p id="sqText"></p>
+    <div class="order"><strong>難度</strong><div id="pickDiff"></div></div>
+    <p id="dfText"></p>
+    <div class="order"><strong>操作</strong><div id="pickCtl"></div></div>
+    <p id="ctlText"></p>
+    <div class="launch"><button id="btnGo">開　戰 <span>⟶</span></button><button id="btnArena">演武場</button><button data-music="1" id="mus"></button><button data-feel="sound" id="sfx"></button></div>
+  </div>
+</div>
+
+<div id="techBox"><div class="inner" id="techIn"></div></div>
+<div id="board"><div class="inner" id="boardIn"></div></div>
+
+<script src="sound.js"></script><script src="聲音/音效.js"></script><script src="聲音.js"></script>
+<script src="feel.js"></script>
+<script src="曙色.js"></script><script src="造形.js"></script><script src="軍陣.js"></script><script src="山林.js"></script><script src="鋒鏑.js"></script><script src="交擊.js"></script><script src="關隘.js"></script><script src="關山.js"></script><script src="聲勢.js"></script><script src="六招.js"></script><script src="招圖.js"></script><script src="招式.js"></script><script src="演武.js"></script>
+<script src="象王.js"></script><script src="血條.js"></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  if (!window.THREE) { $('err').style.display = 'block'; $('err').textContent = '請保留完整試玩資料夾，找不到 three.min.js。'; return; }
+  var C = window.Core, CFG = C.CFG, TPS = C.TPS, MW = CFG.map.w, MH = CFG.map.h;
+  var cv = $('cv');
+  var LN = ['上路', '中路', '下路'];
+  var ME = 0;
+  var selHero = 'meng', selDiff = 'normal', techOpen = false, boardOpen = false, selSq = 'shield', menuK = '', DIFF_N = { easy: '簡單', normal: '普通', hard: '困難' }, DIFF_D = { easy: '敵將很少搶據點、不叫援將、不喝藥', normal: '敵將會搶據點、加派、叫援將、回防', hard: '同樣的收入，想得更勤、更常搶據點和回防' };
+  var SQN = { shield: '盾衛', spear: '槍衛', xbow: '弩衛', sapper: '工兵' }, SQD = { shield: '舉盾 8 秒，替你和旁邊的兵擋塔箭', spear: '往前衝陣，把人撞開', xbow: '對瞄準的範圍齊射', sapper: '拆塔最快，打兵很弱' }, SQK = Object.keys(SQN), AN = CFG.ally.names;
+  var CTL_KEY = 'rts_big_v46_ctl', ctl = 'B'; try { ctl = localStorage.getItem(CTL_KEY) === 'A' ? 'A' : 'B'; } catch (e) {}
+  var CTL_N = { B: '乙', A: '甲' }, CTL_D = { B: '滑鼠上下俯仰、左右轉向、C 回正、WASD 走、1～4 放招、Shift+1～4 學技能、左鍵按住普攻、E 收尾刀', A: '右鍵點地走路／點敵人追打、S 停、空白鍵收尾刀、QWER 放招、1～4 或 Shift+1～4 學技能' };
+  var mouseXY = null, gotoP = null, gotoT = null, lastGoA = null, clickMark = null;
+  var st, ais, log, pending, replay, rIdx, acc, last, keys = {}, mouse = { down: false, rdown: false }, sentMove = '0,0';
+  var prevPos = {}, alpha = 0, fast = false;
+
+  // ---- 音樂和滑鼠設定（只在畫面，不進 core） ----
+  var OPT_KEY = 'rts_big_v46_opt', OPT = { music: true, vol: 74, sfxVol: 80, mset: '甲', sens: 100 };   // sens 是百分比，100 ＝ SENS0
+  try { var o0 = JSON.parse(localStorage.getItem(OPT_KEY)) || {}; if (typeof o0.music === 'boolean') OPT.music = o0.music; if (o0.vol >= 0 && o0.vol <= 100) OPT.vol = +o0.vol; if (o0.sfxVol >= 0 && o0.sfxVol <= 100) OPT.sfxVol = +o0.sfxVol; if (o0.mset === '乙') OPT.mset = '乙'; if (o0.sens >= 20 && o0.sens <= 300) OPT.sens = +o0.sens; } catch (e) {}
+  function saveOpt() { try { localStorage.setItem(OPT_KEY, JSON.stringify(OPT)); } catch (e) {} }
+
+  function musicTick() { GameSound.set({ music: OPT.vol / 100, sfx: OPT.sfxVol / 100, musicOn: OPT.music, sfxOn: !feelSet || feelSet.sound }); GameSound.load(OPT.mset); }
+  function soundTick() { var pk = $('pick').style.display === 'flex'; GameSound.update({ pick: pk, study: study, over: st.over, speed1: +$('speed').value === 1, live: !fast && +$('speed').value === 1 && !document.hidden, st: st, V: vw(), me: ME, tps: TPS, figs: figs, cam: camera, tgt: camTgt }); if ($('musicMsg').textContent !== GameSound.msg) $('musicMsg').textContent = GameSound.msg; }
+  function showPick(on) { $('pick').style.display = on ? 'flex' : 'none'; if (on) unlockMouse(); musicTick(); }
+
+  // ---- 畫面用亂數（與 core 無關） ----
+  var vrs = 12345;
+  function vr() { vrs = (vrs + 0x6D2B79F5) | 0; var t = Math.imul(vrs ^ (vrs >>> 15), 1 | vrs); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+
+  function enemyHero(seed, mine) { var o = C.HKEYS.filter(function (k) { return k !== mine; }); return o[seed % o.length]; }
+  // ---- 演武場 ----
+  var study = false;
+  function stepWorld(acts) { if (study) { if (Arena.tick(st, C)) prevPos = {}; } else Sequence.step(st, acts, C, live); }
+  function openArena() { study = true; document.body.classList.add('study'); showPick(false); newGame(1, false); Arena.init(window.__game); hideTrees(Arena.at[0], Arena.at[1]); }
+  var cutTrees = [];   // 演武場周圍的樹縮成 0，離開時放回來
+  function hideTrees(x, z) { showTrees(); scene.traverse(function (o) {
+    var K = o.isInstancedMesh && o.material.customProgramCacheKey; if (!K || o.material.customProgramCacheKey() !== 'grove03') return;
+    var m = o.instanceMatrix, a = m.array; cutTrees.push([m, a.slice()]);
+    for (var i = 0; i < a.length; i += 16) if (Math.hypot(a[i + 12] - x, a[i + 14] - z) < 700) for (var k = 0; k < 12; k++) a[i + k] = 0;
+    m.needsUpdate = true; }); }
+  function showTrees() { cutTrees.forEach(function (c) { c[0].array.set(c[1]); c[0].needsUpdate = true; }); cutTrees = []; }
+  function leaveArena() { study = false; showTrees(); document.body.classList.remove('study'); window.__camOverride = null; window.__snapCam = true; newGame(1, false); drawPick(); showPick(true); }
+  addEventListener('keydown', function (e) { if (!study) return; e.stopImmediatePropagation(); if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) Arena.again(); } }, true);
+  function newGame(seed, spectate) { Pass.callout('');
+    st = C.create(seed, { heroes: [selHero, enemyHero(seed, selHero)], diff: selDiff, squads: [selSq, CFG.ai.squads[enemyHero(seed, selHero)][0]] });
+    ais = spectate ? [C.createAI(0, seed, 'hard'), C.createAI(1, seed, selDiff)] : [C.createAI(1, seed, selDiff)];
+    log = []; pending = []; replay = null; rIdx = 0; acc = 0; sentMove = '0,0'; prevPos = {}; gotoP = gotoT = null; lastGoA = null; mouse.down = false; camYaw = 0; camPitch=.268;
+    $('overlay').style.display = 'none'; $('status').textContent = ''; closeTech();
+    buildPanel(); resetScene();
+  }
+
+  // ---- 迷霧：畫面只畫我方知道的（旁觀、重播全開視野） ----
+  var vwC = null, vwT = -1, vwS = null;
+  function seesAt(x, y) { return seeAll() || C.visible(st, ME, { side: 1 - ME, x: x, y: y }); }
+  function seeAll() { return !!replay || !!(ais[0] && ais[0].side === ME); }
+  function vw() {   // 我方知道的局面，同一步只算一次
+    if (vwS !== st || vwT !== st.tick) { vwS = st; vwT = st.tick; vwC = seeAll() ? st : C.view(st, ME); }
+    return vwC;
+  }
+  function sees(o) { return seeAll() || o.vis !== false; }
+  function startReplay(rep) {
+    st = C.create(rep.seed, rep.opts); ais = []; log = []; pending = []; replay = rep; rIdx = 0; acc = 0; prevPos = {}; gotoP = gotoT = null; lastGoA = null; camYaw = 0; camPitch=.268; unlockMouse();
+    $('overlay').style.display = 'none'; closeTech();
+    $('status').textContent = '重播中：種子 ' + rep.seed + '，action ' + rep.actions.length + ' 筆';
+    buildPanel(); resetScene();
+  }
+  function act(a) { if (replay || (ais[0] && ais[0].side === ME)) return; a.s = ME; if (a.t === 'cast' && !study) { var hh = st.heroes[ME]; if (!hh.dead && (hh.cd[a.k] > 0 || (a.k !== 'h' && hh.sk[a.k] <= 0))) GameSound.event('還沒好'); } pending.push(a); }
+
+  // 背後視角：只有乙操作、自己在玩的時候；重播、觀戰、甲操作走固定視角
+  function thirdP() { return ctl === 'B' && !replay && !(ais[0] && ais[0].side === ME); }
+
+  // ---- 面板 ----
+  function fmtT(t) { return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  function keyName(k) { return ctl === 'A' ? k.toUpperCase() : { q: '1', w: '2', e: '3', r: '4' }[k]; }
+  function buildPanel() {
+    var sh = '', sb = '';
+    C.SKEYS.forEach(function (k) {
+      sh += '<div class="sk" id="skR_' + k + '" data-learn="' + k + '"><span class="nm"><span id="skK_' + k + '"></span> <span id="skN_' + k + '"></span> <small id="skL_' + k + '"></small></span><span class="st"><span id="skC_' + k + '"></span><span class="up" id="skU_' + k + '"></span></span></div>';
+      sb += '<div class="sb" id="sb_' + k + '" data-learn="' + k + '"><i class="seal" id="seal_' + k + '"></i><div id="sbN_' + k + '"></div><div class="s" id="sbC_' + k + '"></div><div class="up" id="sbU_' + k + '"></div><div class="dots" id="sbL_' + k + '"></div></div>';
+    });
+    $('skbar').innerHTML = sb + '<div class="sb" id="sb_h"><i class="seal" id="seal_h"></i><div id="sbN_h"></div><div class="s" id="sbC_h"></div></div><div class="sb sqd" id="sb_f"><div id="sbN_f"></div><div class="s" id="sbC_f"></div></div>';
+    $('skills').innerHTML = sh; buildCmds(); feelBtns();
+  }
+  var TECH_N = { atk: ['攻擊 +', ''], hp: ['血 +', ''], armor: ['減傷 +', '%'], aspd: ['攻速 +', '%'], tDmg: ['全軍傷害 +', '%'], tHp: ['全軍血量 +', '%'], tSpd: ['全軍移速 +', '%'], wave: ['每波每路多 ', ' 名步兵'], gDmg: ['親衛傷害 +', '%'], gHp: ['親衛血量 +', '%'], fresh: ['新補的親衛血再 +', '%'], skcd: ['親衛放招冷卻 -', '%'] };
+  function techDesc(o) { return Object.keys(o).map(function (k) { var n = TECH_N[k]; return n[0] + (n[1] === '%' ? Math.round(o[k] * 100) : o[k]) + n[1]; }).join('、'); }
+  function openTech() { if (replay) return; techOpen = true; unlockMouse(); $('techBox').style.display = 'flex'; drawTech(); }
+  function closeTech() { techOpen = false; $('techBox').style.display = 'none'; }
+  function drawTech() {
+    var html = '<div style="font-size:18px">科技｜精鐵 <b id="tIron"></b>（+<span id="tRate"></span>／分）　<button data-close="1">關閉（P / Esc）</button></div>' +
+      '<div class="muted">精鐵來自主堡和佔下的鐵礦；也要拿來買藥、叫援將。研究馬上生效，在哪裡、陣亡中都能按。</div><div class="cols">';
+    C.TKEYS.forEach(function (k) {
+      html += '<div><h3>' + CFG.tech[k].name + '</h3>';
+      CFG.tech[k].lv.forEach(function (o, i) { html += '<button class="it" data-tech="' + k + '" data-lv="' + i + '"><b>第 ' + (i + 1) + ' 級</b>｜<span id="tS_' + k + i + '"></span><br><span class="muted">' + techDesc(o) + '</span></button>'; });
+      html += '</div>';
+    });
+    html += '</div>';
+    $('techIn').innerHTML = html; updTech();
+  }
+  function setCls(id, c) { var e = $(id); if (e.className !== c) e.className = c; }
+  function setTxt(id, s) { var e = $(id); if (e.textContent !== s) e.textContent = s; }
+  function updTech() {
+    var sd = st.sides[ME];
+    setTxt('tIron', String(Math.floor(sd.iron))); setTxt('tRate', String(ironMin()));
+    document.querySelectorAll('[data-tech]').forEach(function (b) {
+      var k = b.dataset.tech, i = +b.dataset.lv, lv = sd.tech[k], c = CFG.techCost[i];
+      b.classList.toggle('done', i < lv); b.classList.toggle('next', i === lv);
+      b.disabled = i !== lv || sd.iron < c;
+      setTxt('tS_' + k + i, i < lv ? '已研究' : i > lv ? c + ' 精鐵（先研究第 ' + i + ' 級）' : sd.iron < c ? c + ' 精鐵（還差 ' + Math.ceil(c - sd.iron) + '）' : '按這裡研究，花 ' + c + ' 精鐵');
+    });
+  }
+  function drawPick() {
+    Pass.pick({selHero,selSq,selDiff,ctl,CFG,C,SQN,SQD,DIFF_N,DIFF_D,CTL_D,OPT,feelSet});
+  }
+  var lastBoard = -1;
+  function drawBoard() {
+    if (lastBoard === st.tick) return; lastBoard = st.tick;
+    var S = st.stats;
+    function f(fn) { return '<td>' + fn(0) + '</td><td>' + fn(1) + '</td>'; }
+    function hid(fn) { return function (s) { return s === ME || seeAll() ? fn(s) : '看不到'; }; }   // 對方的錢和科技是祕密
+    var rows = [
+      ['武將', function (s) { var h = st.heroes[s]; return CFG.heroes[h.hk].name + ' Lv' + h.lv; }],
+      ['擊殺小兵', function (s) { return S.kills[s]; }], ['擊敗敵將', function (s) { return S.heroKills[s]; }], ['陣亡', function (s) { return S.heroDeaths[s]; }],
+      ['拆掉敵塔', function (s) { return S.towersLost[1 - s]; }], ['佔據點', function (s) { return vw().points.filter(function (p) { return p.owner === s; }).length; }],
+      
+      ['攻擊｜減傷｜移速', function (s) { var h = st.heroes[s]; return s === ME || seeAll() ? Math.round(h.atk) + '｜' + Math.round(h.armor * 100) + '%｜' + Math.round(h.spd) : '看不到'; }],
+      ['後備兵', hid(function (s) { return Math.floor(st.sides[s].reserve); })], ['精鐵', hid(function (s) { return Math.floor(st.sides[s].iron); })],
+      ['科技', hid(function (s) { return C.TKEYS.map(function (k) { return CFG.tech[k].name + ' ' + st.sides[s].tech[k]; }).join('、'); })], ['主堡血', function (s) { return Math.ceil(vw().bases[s].hp); }]
+    ];
+    $('boardIn').innerHTML = '<div style="font-size:20px">記分板（Tab 關閉）｜' + fmtT(Math.floor(st.tick / TPS)) + '｜難度 ' + DIFF_N[st.opts.diff] + '</div><table><tr><th></th><th style="color:#9fc3ff">我方</th><th style="color:#ffb0a5">敵方</th></tr>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td>' + f(r[1]) + '</tr>'; }).join('') + '</table>';
+  }
+  function toggleBoard() { boardOpen = !boardOpen; if (boardOpen) unlockMouse(); $('board').style.display = boardOpen ? 'flex' : 'none'; lastBoard = -1; if (boardOpen) drawBoard(); }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-hk]');
+    if (c) { selHero = c.dataset.hk; drawPick(); return; }
+    var skc = e.target.closest('[data-learn]');
+    if (skc) { var lk = skc.dataset.learn; if (st && !replay && C.canLearn(st.heroes[ME], lk)) act({ t: 'learn', k: lk }); if (skc.blur) skc.blur(); return; }
+    var b = e.target.closest('button'); if (!b) return;
+    var d = b.dataset;
+    if (d.ctl) { setCtl(d.ctl); drawPick(); }
+    else if (d.tech) act({ t: 'research', k: d.tech });
+    else if (d.a) { act(JSON.parse(d.a)); if (b.closest('#menu')) openMenu(''); }
+    else if (d.menu) openMenu(d.menu);
+    else if (d.sq) { selSq = d.sq; drawPick(); }
+    else if (d.feel) { feelSet[d.feel] = !feelSet[d.feel]; try { localStorage.setItem('rts_big_v46_feel', JSON.stringify(feelSet)); } catch (e2) {} feel.set(feelSet); musicTick(); feelBtns(); }
+    else if (d.mset) { OPT.mset = d.mset; saveOpt(); musicTick(); drawOpt(); }
+    else if (d.music) { OPT.music = !OPT.music; saveOpt(); musicTick(); feelBtns(); }
+    else if (d.close) closeTech();
+    else if (d.df) { selDiff = d.df; drawPick(); }
+    b.blur();
+  });
+  function updPanel() {
+    var sd = st.sides[ME], h = st.heroes[ME], HC = CFG.heroes[h.hk], t = Math.floor(st.tick / TPS), inF = C.inFountain(st, h);
+    var maxed = h.lv >= CFG.xp.maxLv, need = C.xpNeed(h.lv), wave = '下一波 ' + Math.ceil(st.waveT / TPS) + ' 秒';
+    setTxt('nextWave', wave); setTxt('skHead', '技能　技能點 ' + h.sp);
+    C.SKEYS.forEach(function (k, i) {
+      var S = HC.sk[k], lv = h.sk[k], cd = h.cd[k], up = !replay && C.canLearn(h, k), c = lv <= 0 ? 'cNo' : cd > 0 ? 'cCd' : 'cOk', sec = Math.ceil(cd / TPS), off = lv <= 0 ? ' off' : '', cu = up ? ' can' : '';
+      setTxt('skK_' + k, keyName(k)); setTxt('skN_' + k, S.name); setTxt('skL_' + k, lv + '/' + CFG.skillMax[k]);
+      setTxt('skC_' + k, lv <= 0 ? '未學' : cd > 0 ? sec + ' 秒' : '可用'); setCls('skC_' + k, c); setTxt('skU_' + k, up ? '｜學 Shift+' + (i + 1) : ''); setCls('skR_' + k, 'sk' + off + cu);
+      SkillArt.icon($('seal_'+k),h.hk,k,lv>0&&cd<=0&&!h.dead)
+      setTxt('sbN_' + k, keyName(k) + ' ' + S.name); setTxt('sbC_' + k, lv <= 0 ? '未學' : cd > 0 ? String(sec) : '可用'); setCls('sbC_' + k, 's ' + c + (lv > 0 && cd > 0 ? ' cd' : ''));
+      setTxt('sbU_' + k, up ? '學 Shift+' + (i + 1) : ''); setTxt('sbL_' + k, new Array(lv + 1).join('●') + new Array(CFG.skillMax[k] - lv + 1).join('○')); setCls('sb_' + k, 'sb' + off + cu);
+    });
+    setHtml('squads', sd.squads.map(function (q, i) { var z = sqState(sd, i); return '<div class="sq' + (i === sd.cur && q ? ' on' : '') + (q ? '' : ' none') + '"><span>' + (i + 1) + ' ' + (q ? SQN[q.k] + ' ' + z.n + '/' + CFG.squad.size : '沒有') + '</span>' + (q ? '<span class="st ' + z.c + '">' + CFG.squad.skill[q.k].name + ' ' + z.t + '</span>' : '') + '</div>'; }).join(''));
+    var fq = sd.squads[sd.cur], fz = sqState(sd, sd.cur);
+    const fin=C.heavyForm(st,h)
+    SkillArt.icon($('seal_h'),h.hk,'h',h.acd<=0&&!h.dead)
+    setTxt('sbN_h',(ctl==='A'?'空白鍵':'E')+' '+HC.heavy[fin.f].name)
+    setTxt('sbC_h',h.acd>0?(h.acd/TPS).toFixed(1):'')
+    setTxt('sbN_f', 'F ' + (fq ? SQN[fq.k] + CFG.squad.skill[fq.k].name : '親衛')); setTxt('sbC_f', fz.big || fz.t); setCls('sbC_f', 's ' + fz.c + (fz.big ? ' cd' : '')); setCls('sb_f', 'sb sqd' + (fz.c === 'cNo' ? ' off' : ''));
+    // 四顆大按鈕：狀態寫在按鈕上
+    var can = C.TKEYS.some(function (k) { var c = C.techCost(st, ME, k); return c > 0 && sd.iron >= c; }), full = C.TKEYS.every(function (k) { return !C.techCost(st, ME, k); });
+    $('btnTech').disabled = !!replay; setCls('btnTech', can && !replay ? 'gold' : ''); setTxt('bsTech', replay ? '重播中' : can ? '可研究' : full ? '全部滿級' : '精鐵不夠');
+    setTxt('bsRecall', h.recallT > 0 ? '引導中 ' + Math.ceil(h.recallT / TPS) + ' 秒' : h.rcCd > 0 ? '冷卻 ' + Math.ceil(h.rcCd / TPS) + ' 秒' : '可用');
+    setTxt('bsAlly', sd.ally ? AN[sd.ally.kind] + (sd.ally.id ? '在場 ' : '快到了 ') + Math.ceil(sd.ally.t / TPS) + ' 秒' : C.why(st, ME, { t: 'ally', kind: 'guard', lane: 0 }) || '可叫');
+    if (techOpen) updTech();
+    if (boardOpen) drawBoard();
+    var lk = locked(); $('lockHint').style.display = thirdP() && !st.over ? 'block' : 'none'; setTxt('lockHint', lk ? '上下看 · C 回正 · 右鍵解鎖' : '點地圖鎖回滑鼠'); setCls('lockHint', lk ? '' : 'free');
+    // HUD
+    var M = CFG.morale.max;
+    function morBar(s) { var m = st.sides[s].morale, w = Math.abs(m) / M * 50; return '<span class="mor">' + (s ? '敵' : '士氣 我') + '<div class="bar"><i style="position:absolute;top:0;height:100%;background:' + (m >= 0 ? '#e9c04a' : '#8a5cd0') + ';left:' + (m >= 0 ? 50 : 50 - w) + '%;width:' + w + '%"></i></div>' + (m >= 0 ? '+' : '') + Math.round(m) + '</span>'; }
+    setHtml('hud', '<div class="r">' + (replay ? '<span>［重播］</span>' : '') + '<span class="big">' + HC.name + ' ' + h.lv + ' 級</span><span class="bar"><i style="width:' + (maxed ? 100 : Math.round(h.xp / need * 100)) + '%;background:#7fd0ff"></i></span><small>' + (maxed ? '經驗滿' : Math.floor(h.xp) + '/' + need) + '</small><span style="color:#fff">' + fmtT(t) + '</span><span class="wave">' + wave + '</span></div>' +
+      '<div class="r">' + (h.dead ? '<span style="color:#ff8888">陣亡，' + Math.ceil(h.respawnT / TPS) + ' 秒後復活</span>' : '<span class="cOk">血 ' + Math.ceil(h.hp) + '/' + Math.ceil(h.maxhp) + '</span>') + '<span>後備兵 ' + Math.floor(sd.reserve) + '/' + CFG.reserve.max + ' <small>+' + C.reserveRate(st, ME) + '／分</small></span><span>精鐵 ' + Math.floor(sd.iron) + ' <small>+' + ironMin() + '／分</small></span></div>' +
+      (h.recallT > 0 ? '<div class="r"><span>回城中 ' + Math.ceil(h.recallT / TPS) + ' 秒</span><span class="bar" style="width:180px"><i style="width:' + Math.round(100 - h.recallT / (CFG.recall.sec * TPS) * 100) + '%;background:#7fd0ff"></i></span></div>' : '') +
+      (t >= (CFG.base.drainFrom - 2) * 60 ? '<div class="r drain">' + (t < CFG.base.drainFrom * 60 ? fmtT(CFG.base.drainFrom * 60 - t) + ' 後' : '終局：') + '雙方主堡持續掉血，據點少的掉更快</div>' : '') +
+      '<div class="r">' + (inF ? '<span class="cOk" style="font-size:14px">溫泉回血中｜可補親衛</span>' : '') + morBar(0) + morBar(1) + '</div>');
+    var EV = vw(), eMine = Ele.mine(EV) && !replay; setTxt('eleTxt', Ele.bar(EV)); setCls('eleBar', eMine ? 'mine' : EV.ele.ph === 'march' || EV.ele.ph === 'hold' ? (EV.ele.hs === ME ? '' : 'foe') : ''); if (menuK === 'h' && !eMine) openMenu('');
+    updCmds(); updAlerts(sd);
+    $('cross').style.display = !thirdP() || h.dead || FORCE_CMD ? 'none' : 'block';
+  }
+  function ironMin() { return CFG.iron.basePerMin + CFG.point.mineIron * (st.sides[ME].own.mine || 0); }
+  var htmlOf = {};
+  function setHtml(id, s) { if (htmlOf[id] !== s) { htmlOf[id] = s; $(id).innerHTML = s; } }
+  function sqState(sd, i) {   // 這一隊的人數和招：t 字、c 顏色、big 冷卻大數字
+    var q = sd.squads[i], n = q ? C.squadCount(st, ME, i) : 0, s = q ? Math.ceil(q.cd / TPS) : 0;
+    if (!q) return { n: 0, t: '沒有', c: 'cNo' };
+    if (q.act > 0) return { n: n, t: '進行中', c: 'cOk' };
+    if (q.cd > 0) return { n: n, t: s + ' 秒', c: 'cCd', big: String(s) };
+    return n ? { n: n, t: '可放（F）', c: 'cOk' } : { n: 0, t: '沒有人', c: 'cNo' };
+  }
+  function aBtn(a, txt) { return '<button data-a=\'' + JSON.stringify(a) + '\'>' + txt + '<span class="why"></span></button>'; }
+  function buildCmds() {
+    var h = '';   // 補親衛一隊一排，直接補那一隊，不用先按 Z
+    for (var q = 0; q < CFG.squad.max; q++) h += '<div class="c"><span>補 ' + (q + 1) + ' 隊</span>' + SQK.map(function (k) { return '<button title="' + SQN[k] + '" data-a=\'' + JSON.stringify({ t: 'muster', q: q, k: k }) + '\'>' + SQN[k].charAt(0) + '</button>'; }).join('') + '</div>';
+    h += '<div class="w" id="wM"></div><div class="c"><span>加派 ' + CFG.reinforce.cost + '</span>' + LN.map(function (n, i) { return '<button data-a=\'' + JSON.stringify({ t: 'reinforce', lane: i }) + '\'>' + n + '</button>'; }).join('') + '</div><div class="w" id="wR"></div>' +
+      '<div class="c"><button data-a=\'{"t":"potion"}\'>喝水 5（' + CFG.potion.iron + ' 精鐵）</button><button data-a=\'{"t":"garrison"}\'>留守 G</button></div><div class="w w2"><div id="wP"></div><div id="wG"></div></div>';
+    $('cmds').innerHTML = h;
+  }
+  function updCmds() {
+    document.querySelectorAll('[data-a]').forEach(function (b) { var w = replay ? '重播中' : C.why(st, ME, JSON.parse(b.dataset.a)); if (b.disabled !== !!w) b.disabled = !!w; var s = b.querySelector('.why'); w = w ? '（' + w + '）' : ''; if (s && s.textContent !== w) s.textContent = w; });
+    if (replay) { ['wM', 'wR', 'wP', 'wG'].forEach(function (id) { setTxt(id, '重播中'); }); return; }
+    var by = {}, ks = [];   // 補親衛不能按的原因，同樣原因的隊併成一句
+    for (var q = 0; q < CFG.squad.max; q++) {
+      var S = st.sides[ME].squads[q], k0 = S ? S.k : 'shield', w0 = C.why(st, ME, { t: 'muster', q: q, k: k0 }), w1 = w0 || C.why(st, ME, { t: 'muster', q: q, k: SQK[k0 === SQK[0] ? 1 : 0] });
+      if (w1) { if (!w0) w1 = '換兵種' + w1; if (!by[w1]) { by[w1] = []; ks.push(w1); } by[w1].push(q + 1); }
+    }
+    setTxt('wM', ks.map(function (w) { return by[w].length === CFG.squad.max ? w : by[w].join('、') + ' 隊：' + w; }).join('｜') || '1 名扣 1 名後備兵');
+    setTxt('wR', C.why(st, ME, { t: 'reinforce', lane: 0 }) || '扣 ' + CFG.reinforce.cost + ' 名後備兵'); setTxt('wP', C.why(st, ME, { t: 'potion' })); setTxt('wG', C.why(st, ME, { t: 'garrison' }));
+  }
+  var alKey = '';
+  function updAlerts(sd) { var h = warnList().map(function (w) { return '<div class="' + (w.red ? 'hit' : 'got') + '">' + w.name + '</div>'; }).join('') + sd.alerts.map(function (a, i) { return a ? '<div>' + LN[i] + ' 看得到敵兵 ' + a.n + ' 名</div>' : ''; }).join(''); if (h !== alKey) { alKey = h; $('alerts').innerHTML = h; } }
+  function openMenu(k) {
+    menuK = menuK === k ? '' : k; $('menu').style.display = menuK ? 'block' : 'none'; if (!menuK) return; unlockMouse();
+    $('menu').innerHTML = menuK === 'h' ? Ele.menu(vw(), aBtn) : menuK === 't' ? '<b>援將</b>：' + CFG.ally.iron + ' 精鐵＋' + CFG.ally.reserve + ' 名後備兵，5 秒後到最前面的塔　<button data-menu="t">關閉</button>' + [['guard', '守 60 秒塔'], ['van', '帶兵線推 30 秒'], ['scout', '繞野地看敵情 45 秒']].map(function (k2) { return '<div>' + AN[k2[0]] + '（' + k2[1] + '）<br>' + LN.map(function (n, i) { return aBtn({ t: 'ally', kind: k2[0], lane: i }, n); }).join('') + '</div>'; }).join('') : '<b>回城</b>：站著 8 秒，移動、攻擊、受傷會中斷　<button data-menu="b">關閉</button><div>' + aBtn({ t: 'recall', to: 'base' }, '回主堡') + aBtn({ t: 'recall', to: 'barracks' }, '回最近的己方兵營') + '</div>';
+    updCmds();
+  }
+  function feelBtns() { Pass.soundState(OPT,feelSet); $('feelRow').innerHTML = [['sound', '音效'], ['music', '音樂'], ['shake', '震動'], ['flash', '閃光'], ['enabled', '打擊特效']].map(function (x) { if (x[0] === 'music') return '<button data-music="1"' + (OPT.music ? ' class="on"' : '') + '>音樂' + (OPT.music ? '開' : '關') + '</button>'; return '<button data-feel="' + x[0] + '"' + (feelSet[x[0]] ? ' class="on"' : '') + '>' + x[1] + (feelSet[x[0]] ? '開' : '關') + '</button>'; }).join(''); }
+  function hoverXY() { if (!thirdP()) return mouseXY; var b = $('cross').getBoundingClientRect(); return b.width ? [b.left + b.width / 2, b.top + b.height / 2] : null; }   // 乙：一律用準星
+  function aimPt(o) { var h = st.heroes[ME], m = hoverXY(), g = m && groundAt(m[0], m[1]); o.a = aimAng(); o.x = r3(g ? g.x : h.x); o.y = r3(g ? g.y : h.y); return o; }
+  function helpText() {
+    return (ctl === 'A' ? '右鍵走／追打｜S 停｜空白鍵 收尾刀｜Q/W/E/R 放招｜1～4 或 Shift+1～4 學技能' : 'WASD 走｜左鍵普攻｜E 收尾刀｜1～4 放招｜Shift+1～4 學技能') + '｜F 親衛放招｜Z 換隊｜G 留守｜5 喝水｜T 援將｜B 回城｜P 科技｜H 象王選路｜Tab 記分板';
+  }
+  function setCtl(c) {
+    ctl = c === 'A' ? 'A' : 'B'; try { localStorage.setItem(CTL_KEY, ctl); } catch (e) {}
+    keys = {}; mouse.down = false; gotoP = gotoT = null; lastGoA = null; camYaw = 0; camPitch=.268; unlockMouse();
+    if (st && !replay) sendMove(0, 0);
+    $('help').textContent = helpText();
+    $('btnCtl').textContent = '切換操作（目前：' + CTL_N[ctl] + '）';
+  }
+  function sendMove(x, y) { var key = x + ',' + y; if (key !== sentMove) { sentMove = key; act({ t: 'move', x: x, y: y }); } }
+
+  // ---- 滑鼠指到的地面點（射線打 y=0 平面）、敵方單位 ----
+  var ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), gPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), gHit = new THREE.Vector3(), pv = new THREE.Vector3();
+  function groundAt(cx, cy) {
+    var r = cv.getBoundingClientRect(); if (!r.width || !r.height) return null;
+    ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    return Valley.aim(ray.ray,gHit) || (ray.ray.intersectPlane(gPlane, gHit) ? { x: gHit.x, y: gHit.z } : null);
+  }
+  function r3(v) { return Math.round(v * 1000) / 1000; }
+  function aimAng() {   // 乙：鏡頭正前方；甲：英雄 → 滑鼠游標下的地面點
+    if (thirdP()) return r3(camYaw);
+    var h = st.heroes[ME], g = mouseXY && groundAt(mouseXY[0], mouseXY[1]);
+    return r3(g ? Math.atan2(g.y - h.y, g.x - h.x) : (h.face || 0));
+  }
+  function enemyAt(cx, cy) {   // 螢幕上離點擊處 30px 內最近的敵方兵、英雄、塔
+    var r = cv.getBoundingClientRect(), best = null, bd = 30 * 30;
+    function test(o, kind, hgt) {
+      pv.set(o.x, hgt + Valley.height(o.x, o.y), o.y).project(camera); if (pv.z > 1) return;
+      var sx = (pv.x + 1) / 2 * r.width + r.left, sy = (1 - pv.y) / 2 * r.height + r.top, d = (sx - cx) * (sx - cx) + (sy - cy) * (sy - cy);
+      if (d < bd) { bd = d; best = { kind: kind, id: o.id, o: o }; }
+    }
+    var V = vw();
+    V.units.forEach(function (u) { if (u.side !== ME && u.hp > 0) test(u, 'u', u.kind === 'ele' ? 50 : 12); });   // 只有看得到的；中立守軍也能點
+    var eh = V.heroes[1 - ME]; if (eh && !eh.dead) test(eh, 'h', 20);
+    V.towers.forEach(function (t) { if (t.side !== ME && t.hp > 0 && sees(t)) test(t, 't', 40); });
+    // 象王很大：點到看得見的身體任何地方都算；站在牠前面的敵兵、敵將，點在他們身上時算他們
+    V.units.forEach(function (u) {
+      var f = u.kind === 'ele' && u.side !== ME && u.hp > 0 && figs[u.id]; if (!f || !f.visible) return;
+      ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
+      var far = Ele.pick(ray, f), man = null; if (far < 0) return;
+      function front(o, kind, tall) {
+        var y = Valley.height(o.x, o.y), d = pv.set(o.x, y + tall / 2, o.y).distanceTo(camera.position); if (d > far) return;
+        pv.set(o.x, y, o.y).project(camera); var x0 = (pv.x + 1) / 2 * r.width + r.left, y0 = (1 - pv.y) / 2 * r.height + r.top;
+        pv.set(o.x, y + tall, o.y).project(camera); var y1 = (1 - pv.y) / 2 * r.height + r.top;
+        if (cy <= y0 && cy >= y1 && Math.abs(cx - x0) <= (y0 - y1) * 0.3) { far = d; man = { kind: kind, id: o.id, o: o }; }
+      }
+      V.units.forEach(function (m) { if (m !== u && m.side !== ME && m.hp > 0) front(m, 'u', 34); }); if (eh && !eh.dead) front(eh, 'h', 50);
+      best = man || { kind: 'u', id: u.id, o: u };
+    });
+    return best;
+  }
+  function liveTarget(T) {   // 目標死了、或走進迷霧看不到了，回 null（解除鎖定）
+    var V = vw(), L, i;
+    if (T.kind === 'h') { var eh = V.heroes[1 - ME]; return eh && !eh.dead ? eh : null; }
+    L = T.kind === 't' ? V.towers : V.units;
+    for (i = 0; i < L.length; i++) if (L[i].id === T.id) return L[i].hp > 0 && sees(L[i]) ? L[i] : null;
+    return null;
+  }
+
+  // ---- 輸入 ----
+  function keyOf(e) {
+    var c = e.code || '';
+    if (/^Key[A-Z]$/.test(c)) return c.slice(3).toLowerCase();
+    if (/^(Digit|Numpad)[0-9]$/.test(c)) return c.slice(-1);
+    if (c === 'Space') return ' ';
+    if (c === 'Tab') return 'tab';
+    return (e.key || '').toLowerCase();
+  }
+  var NUM_K = { '1': 'q', '2': 'w', '3': 'e', '4': 'r' };
+  addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT') return;
+    var k = keyOf(e);
+    $('keyDbg').textContent = '最後收到的按鍵：' + (e.code || '?') + '（' + e.key + '）';
+    if (k === 'tab') { e.preventDefault(); if (!e.repeat) toggleBoard(); return; }
+    if ($('pick').style.display === 'flex') return;
+    if(k==='c'&&thirdP()){camPitch=.268;return} if (k === 'escape' && locked()) { unlockMouse(); return; }   // Esc 先放開滑鼠；選單留著，再按一次才關
+    if (e.shiftKey && /^Digit[1-4]$/.test(e.code)) { e.preventDefault(); var lk = NUM_K[k]; if (!e.repeat && C.canLearn(st.heroes[ME], lk)) act({ t: 'learn', k: lk }); return; }   // 兩套操作都是 Shift+1～4 學技能，不放招
+    if (k === 'p') { if (!e.repeat) { if (techOpen) closeTech(); else openTech(); } return; }
+    if (k === 'escape' && techOpen) { closeTech(); return; }   // 科技視窗開著時，走路、放招照常，免得在野外被打
+    if (k === 'escape' && boardOpen) { toggleBoard(); return; }
+    if (k === 'escape' && menuK) { openMenu(''); return; }
+    if (k === 'h') { if (!e.repeat && (menuK === 'h' || Ele.mine(vw()) && !replay)) openMenu('h'); return; }   // 有號角才開選路
+    if (k === 'b' || k === 't') { if (!e.repeat) openMenu(k); return; }
+    if (k === 'f') { if (!e.repeat) act(aimPt({ t: 'squadSkill' })); return; }
+    if (k === 'z') { if (!e.repeat) act({ t: 'squadNext' }); return; }
+    if (k === 'g') { if (!e.repeat) act({ t: 'garrison' }); return; }
+    if (k === '5') { e.preventDefault(); if (!e.repeat) act({ t: 'potion' }); return; }
+    if (ctl === 'A') {   // 甲：S 停、QWER 放招、1～4 學技能；WASD、方向鍵不移動
+      if (k === 's') { if (!e.repeat) { gotoP = gotoT = null; lastGoA = null; sendMove(0, 0); } return; }
+      if (k === ' ') { e.preventDefault(); if (!e.repeat) tryHeavy(); return; }   // 收尾刀
+      if (k.length === 1 && 'qwer'.indexOf(k) >= 0) { e.preventDefault(); if (!e.repeat) act({ t: 'cast', k: k, a: aimAng() }); return; }
+      if (NUM_K[k]) { if (!e.repeat && C.canLearn(st.heroes[ME], NUM_K[k])) act({ t: 'learn', k: NUM_K[k] }); return; }
+      return;
+    }
+    // 乙：WASD 走、1～4 放招、E 收尾刀
+    if (k === 'e') { e.preventDefault(); if (!e.repeat) tryHeavy(); return; }
+    if (NUM_K[k]) { e.preventDefault(); if (!e.repeat) act({ t: 'cast', k: NUM_K[k], a: aimAng() }); return; }
+    keys[k] = true;
+  });
+  addEventListener('keyup', function (e) { keys[keyOf(e)] = false; });
+  addEventListener('blur', function () { keys = {}; mouse.down = false; });
+  cv.tabIndex = 0;
+  function grab() { if (document.activeElement && document.activeElement !== cv) document.activeElement.blur(); cv.focus(); }
+  cv.addEventListener('pointerdown', grab);
+  // 點「對局設定」後焦點交回畫布，空白鍵、Enter 才不會又開合它
+  var sum = $('setBox').querySelector('summary');
+  sum.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  sum.addEventListener('click', grab);
+  if (/[?&]debug(=|&|$)/.test(location.search)) $('keyDbg').style.display = '';
+  $('focusHint').addEventListener('click', grab);
+  setInterval(function () { $('focusHint').style.display = document.hasFocus() ? 'none' : 'block'; }, 300);
+  cv.addEventListener('mousemove', function (e) {
+    mouseXY = [e.clientX, e.clientY];
+    if (locked() && thirdP()) { camPitch=Math.max(-.084,Math.min(1.32,camPitch+(e.movementY||0)*sens()*.78)); var y = camYaw + (e.movementX || 0) * sens(); camYaw = Math.atan2(Math.sin(y), Math.cos(y)); }
+  });
+  // 鎖游標：要鎖是非同步的，鎖好之前若開了選單（wantLock 變 false），鎖上後立刻放開
+  function locked() { return document.pointerLockElement === cv; }
+  function sens() { return SENS0 * OPT.sens / 100; }
+  function lockMouse() { if (study) return; wantLock = true; try { var p = cv.requestPointerLock(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  function unlockMouse() { wantLock = false; mouse.down = false; if (locked()) document.exitPointerLock(); }
+  document.addEventListener('pointerlockchange', function () { if (!locked()) { wantLock = false; mouse.down = false; } else if (!wantLock) document.exitPointerLock(); });
+  function drawOpt() { $('musicVol').value = OPT.vol; $('musicVolN').textContent = OPT.vol; $('sfxVol').value = OPT.sfxVol; $('sfxVolN').textContent = OPT.sfxVol; document.querySelectorAll('[data-mset]').forEach(function (b) { b.classList.toggle('on', b.dataset.mset === OPT.mset); }); $('mouseSens').value = OPT.sens; $('mouseSensN').textContent = OPT.sens + '%'; }
+  $('musicVol').oninput = function () { OPT.vol = +this.value; musicTick(); saveOpt(); drawOpt(); };
+  $('sfxVol').oninput = function () { OPT.sfxVol = +this.value; musicTick(); saveOpt(); drawOpt(); };
+  $('credit').innerHTML = '音樂和音效有用到下面的作品，照姓名標示授權（CC BY）剪接、調整大小：<br>' + (window.SOUND_CREDIT || []).map(function (c) { return c.名 + '／' + c.作者 + '（' + c.授權 + '）' + c.頁; }).join('<br>') + '<br>其他都是 CC0。';
+  $('mouseSens').oninput = function () { OPT.sens = +this.value; saveOpt(); drawOpt(); };
+  ['musicVol', 'sfxVol', 'mouseSens'].forEach(function (id) { $(id).addEventListener('pointerup', function () { this.blur(); }); });   // 焦點還給遊戲，鍵盤才有反應
+  drawOpt();
+  cv.addEventListener('mousedown', function (e) {
+    mouseXY = [e.clientX, e.clientY];
+    if ($('pick').style.display === 'flex' || replay) return;
+    if (e.button === 2 && thirdP()) return;   // 放開滑鼠在下面那行做；沒鎖住時不作用
+    if (boardOpen) toggleBoard();   // 點記分板以外的地方照舊會關掉它
+    if (thirdP() && !locked()) { if (!st.over) lockMouse(); return; }   // 第一下只鎖游標，不出招
+    if (e.button === 0 && ctl === 'B') mouse.down = true;
+    if (e.button === 2 && ctl === 'A') {
+      if (st.heroes[ME].dead) return;
+      var en = enemyAt(e.clientX, e.clientY);
+      if (en) { gotoT = en; gotoP = null; }
+      else { var g = groundAt(e.clientX, e.clientY); if (!g) return; gotoP = { x: Math.max(0, Math.min(MW, g.x)), y: Math.max(0, Math.min(MH, g.y)) }; gotoT = null; }
+      lastGoA = null;
+    }
+  });
+  addEventListener('mouseup', function (e) { if (e.button === 0) mouse.down = false; });
+  ['mousedown', 'pointerdown'].forEach(function (n) { addEventListener(n, function (e) { if (e.button === 2 && locked()) unlockMouse(); }, true); });   // 右鍵＝Esc：只放開；開著任何選單都有效。停用的按鈕不送 mousedown，按住左鍵時不送 pointerdown，所以兩個都聽
+  addEventListener('contextmenu', function (e) { if (e.target.tagName !== 'INPUT') e.preventDefault(); });   // 遊戲裡右鍵不跳瀏覽器選單，輸入框除外
+  $('btnCtl').onclick = function () { setCtl(ctl === 'A' ? 'B' : 'A'); };
+
+  // 鏡頭方向（core 角度：0 ＝ 朝右方敵方主堡）。乙由滑鼠左右轉；甲、重播、觀戰固定 0
+  var camYaw = 0, camPitch = 0.268, SENS0 = 0.0025, wantLock = false;   // SENS0：每像素轉幾弧度
+
+  var E_BUF = 0.5, eBufT = 0;
+  function tryHeavy() {
+    var h = st.heroes[ME]; if (!h || h.dead || replay) return;
+    if (h.acd > 0) { eBufT = st.tick + Math.round(E_BUF * TPS); return; }
+    act({ t: 'cast', k: 'h', a: aimAng() }); eFiredT = st.tick;
+  }
+  var eFiredT = -1;
+  function flushE(h) {
+    if (eFiredT === st.tick) return true;   // 這一步已經送出收尾刀，不再送普攻
+    if (!eBufT) return false;
+    if (h.dead || replay || st.tick > eBufT || eBufT - st.tick > E_BUF * TPS) { eBufT = 0; return false; }
+    if (h.acd <= 0) { eBufT = 0; act({ t: 'cast', k: 'h', a: aimAng() }); return true; }
+    return false;
+  }
+  function playerInputs() {
+    var h = st.heroes[ME], eFired = flushE(h);
+    if (h.dead) { eBufT = 0; gotoP = gotoT = null; lastGoA = null; sendMove(0, 0); return; }
+    if (ctl === 'B') {
+      var f = (keys.w ? 1 : 0) - (keys.s ? 1 : 0), r = (keys.d ? 1 : 0) - (keys.a ? 1 : 0), mx = 0, my = 0;
+      if (f || r) {
+        var fx = Math.cos(camYaw), fy = Math.sin(camYaw), rx = -fy, ry = fx;
+        var ang = Math.atan2(fy * f + ry * r, fx * f + rx * r);   // 不取 22.5 度整數，W 才會正好往鏡頭前方走
+        mx = r3(Math.cos(ang)); my = r3(Math.sin(ang));
+      }
+      sendMove(mx, my);
+      if (!eFired && mouse.down && h.acd <= 0) act({ t: 'attack', a: aimAng() });
+      return;
+    }
+    // 甲：走到點／追目標（每格算方向，方向變超過 5° 才送新的 move）
+    var tx, ty;
+    if (gotoT) {
+      var T = liveTarget(gotoT);
+      if (!T) { gotoT = null; lastGoA = null; sendMove(0, 0); return; }
+      var dx = T.x - h.x, dy = T.y - h.y, reach = h.rad * 0.9 + (T.r || 0);
+      if (dx * dx + dy * dy <= reach * reach) {
+        sendMove(0, 0); lastGoA = null;
+        if (!eFired && h.acd <= 0) act({ t: 'attack', a: r3(Math.atan2(dy, dx)) });
+        return;
+      }
+      tx = T.x; ty = T.y;
+    } else if (gotoP) {
+      tx = gotoP.x; ty = gotoP.y;
+      if ((tx - h.x) * (tx - h.x) + (ty - h.y) * (ty - h.y) < 12 * 12) { gotoP = null; lastGoA = null; sendMove(0, 0); return; }
+    } else return;
+    var a = r3(Math.atan2(ty - h.y, tx - h.x)), da = lastGoA === null ? 9 : Math.abs(Math.atan2(Math.sin(a - lastGoA), Math.cos(a - lastGoA)));
+    if (da > 5 * Math.PI / 180 || sentMove === '0,0') { lastGoA = a; sendMove(r3(Math.cos(a)), r3(Math.sin(a))); }
+  }
+  setCtl(ctl);
+
+  // ---- tick ----
+  function snapPrev() {
+    prevPos = {};
+    st.units.forEach(function (u) { prevPos[u.id] = [u.x, u.y]; });
+    st.heroes.forEach(function (h) { prevPos[h.id] = [h.x, h.y]; });
+  }
+  function tick() {
+    var acts;
+    snapPrev();
+    if (replay) {
+      acts = [];
+      while (rIdx < replay.actions.length && replay.actions[rIdx].tk === st.tick) acts.push(replay.actions[rIdx++]);
+    } else {
+      if (!ais[0] || ais[0].side !== ME) playerInputs();
+      acts = pending; pending = [];
+      for (var j = 0; j < ais.length; j++) acts = acts.concat(C.aiAct(ais[j], st));
+      for (j = 0; j < acts.length; j++) { acts[j].tk = st.tick; log.push(acts[j]); }
+    }
+    live = !fast && +$('speed').value === 1; stepWorld(acts); if (live) flushFeel(); else evq = [];
+    if (st.over) onOver();
+    else if (replay && replay.result && st.tick >= replay.result.tick) { st.over = true; st._cut = 1; onOver(); }
+  }
+  function onOver() {
+    var txt = st.winner === ME ? '勝利' : st.winner === -1 ? '平手' : '敗北';
+    if (st.endReason === 'timeout') txt += '（時間到，比主堡 HP）';
+    if (st.endReason === 'drain') txt += '（終局掉血，主堡先倒）';
+    var cut = st._cut; if (cut) { delete st._cut; st.over = false; } var hs = C.hash(st); if (cut) { st.over = true; txt = '重播結束（局未打完）'; }
+    if (replay) txt += '<div style="font-size:16px">重播雜湊 ' + hs + '｜檔內 ' + (replay.result && replay.result.hash) + '｜' + (replay.result && replay.result.hash === hs ? '一致' : '不一致') + '</div>';
+    else txt += '<div style="font-size:16px">結果雜湊 ' + hs + '</div>';
+    if (!fast) GameSound.over(cut || st.winner === -1 ? '' : st.winner === ME ? '勝' : '敗');
+    unlockMouse();
+    $('ovText').innerHTML = txt; $('ovMsg').textContent = ''; $('btnSaveEnd').style.display = replay ? 'none' : ''; $('overlay').style.display = 'flex';
+  }
+
+  // =====================================================================
+  // ---- 3D 場景（只是畫面：core 的 (x,y) → three 的 (x, 0, y)） ----
+  // =====================================================================
+  var renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x9cc4e4);
+  scene.fog = new THREE.Fog(0xd7be9e, 500, 2400);
+  var camera = new THREE.PerspectiveCamera(50, 1, 2, 9000);
+  scene.add(new THREE.HemisphereLight(0xfff1df, 0x948499, 0.84));
+  var sun = new THREE.DirectionalLight(0xffe3b5, 1.04);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  var sc = sun.shadow.camera; sc.left = -700; sc.right = 700; sc.top = 700; sc.bottom = -700; sc.near = 10; sc.far = 5000; sun.shadow.bias = -0.0008;
+  scene.add(sun); scene.add(sun.target); Pass.sky(scene); HanLand.horizon(scene);
+
+  function canvasTex(w, h, fn, rep) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h);
+    var t = new THREE.CanvasTexture(c); if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+    t.anisotropy = 4; return t;
+  }
+  // 石磚紋理
+  function stoneTex(rep, base) {
+    return canvasTex(256, 256, function (g, w, h) {
+      g.fillStyle = '#6d6a62'; g.fillRect(0, 0, w, h);
+      for (var row = 0; row < 8; row++) for (var col = -1; col < 5; col++) {
+        var x = col * 64 + (row % 2) * 32, y = row * 32, v = 150 + Math.floor(vr() * 40) + (base || 0);
+        g.fillStyle = 'rgb(' + v + ',' + (v - 4) + ',' + (v - 14) + ')'; g.fillRect(x + 2, y + 2, 60, 28);
+        g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(x + 2, y + 24, 60, 6);
+      }
+    }, rep);
+  }
+  var TEX = { stone: stoneTex([2, 2]), stone2: stoneTex([4, 1], -20), roof: [], plaster: null };
+  ['#2a4f9c', '#9c2a2a'].forEach(function (col, i) {
+    TEX.roof[i] = canvasTex(128, 128, function (g, w, h) { g.fillStyle = col; g.fillRect(0, 0, w, h); for (var y = 0; y < h; y += 12) { g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, y, w, 3); } for (var x = 0; x < w; x += 10) { g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(x, 0, 2, h); } }, [3, 3]);
+  });
+
+  // 材質
+  var lam = function (c, o) { var m = new THREE.MeshLambertMaterial(Object.assign({ color: c }, o || {})); return m; };
+  var TEAM = [0x2466bc, 0xd63525, 0x9a8f78], TEAM_DK = [0x153966, 0x881c16, 0x4d4638], TEAM_LT = [0x8fb6ff, 0xff9a8a, 0xe8dcc0]; TEAM.push(0x0a1a66, 0x5c0610); TEAM_DK.push(0x060e3a, 0x360308); TEAM_LT.push(0xffd34a, 0xffd34a);   // 3、4＝加派兵、關隘多給的步兵、投石車：深藍、深紅，配金邊
+    // 第三個＝中立守軍（灰褐）
+  var MAT = {
+    skin: lam(0xe3b98d), eye: lam(0x1a1a1a), pants: lam(0x4a3b2a), boots: lam(0x2b2118), metal: lam(0xc2c8d0), dark: lam(0x3a3a3a),
+    wood: lam(0x7a5530), leather: lam(0x8a5a2e), gold: lam(0xe4ad53), string: lam(0xeeeeee), feather: lam(0xf4f0e0),
+    team: TEAM.map(function (c) { return lam(c); }), teamDk: TEAM_DK.map(function (c) { return lam(c); }), teamLt: TEAM_LT.map(function (c) { return lam(c); }),
+    flag: TEAM.map(function (c) { return lam(c, { side: THREE.DoubleSide }); }),
+    cape: TEAM_DK.map(function (c) { return lam(c, { side: THREE.DoubleSide }); }),
+    stone: lam(0xffffff, { map: TEX.stone }), stone2: lam(0xffffff, { map: TEX.stone2 }), stoneDk: lam(0x58544c),
+    roof: TEX.roof.map(function (t) { return lam(0xffffff, { map: t }); }), plaster: lam(0xe9e2d0), door: lam(0x5a3a1c),
+    shadow: new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.3, depthWrite: false }),
+    straw: lam(0xe2c878),
+    ringTeam: TEAM.map(function (c) { return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55, depthWrite: false }); }),
+    ringGold: new THREE.MeshBasicMaterial({ color: 0xffd34a, side: THREE.DoubleSide }),
+    ringRed: new THREE.MeshBasicMaterial({ color: 0xff2a1a, side: THREE.DoubleSide }),   // 敵將俯瞰光圈用紅色，和我方金圈分開
+    trunk: lam(0x5b3e22), leaf: lam(0xffffff), leaf2: lam(0xffffff), rock: lam(0x8a8a84)
+  };
+  function box(w, h, d) { return new THREE.BoxGeometry(w, h, d); }
+  var G = {
+    leg: box(2.8, 9, 2.8).translate(0, -4.5, 0), foot: box(4.2, 1.8, 3).translate(0.8, -9.1, 0),
+    torso: box(5.2, 9.5, 8.4), plate: box(1.2, 7, 7.2), belt: box(5.6, 1.6, 8.8), skirt: box(5.8, 3, 9).translate(0, -1.5, 0),
+    arm: box(2.4, 8.2, 2.4).translate(0, -4.1, 0), pad: new THREE.SphereGeometry(2.0, 8, 6), hand: new THREE.SphereGeometry(1.35, 8, 6),
+    head: new THREE.SphereGeometry(3.3, 14, 10), eye: box(0.5, 0.9, 0.9), nose: box(1.0, 1.0, 0.7),
+    helm: new THREE.SphereGeometry(3.75, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), rim: new THREE.CylinderGeometry(4.2, 4.3, 0.8, 16),
+    plume: box(4.5, 3.2, 1.0), plumeTall: box(2.0, 7, 1.0), crestHorn: box(0.8, 6, 0.8),
+    cap: new THREE.SphereGeometry(3.6, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2.2), feather: box(0.4, 6, 1.4),
+    shaft: new THREE.CylinderGeometry(0.42, 0.42, 34, 6).rotateZ(Math.PI / 2), tip: new THREE.ConeGeometry(1.2, 4.5, 6).rotateZ(-Math.PI / 2),
+    longShaft: new THREE.CylinderGeometry(0.6, 0.6, 44, 6).rotateZ(Math.PI / 2), glaive: box(9, 3.2, 0.6),
+    roundShield: new THREE.CylinderGeometry(5.6, 5.6, 1.0, 18).rotateX(Math.PI / 2), boss: new THREE.SphereGeometry(1.4, 8, 6),
+    towerShield: box(1.0, 11, 7.6), shieldRim: box(1.1, 11.8, 8.4),
+    bow: new THREE.TorusGeometry(8.5, 0.55, 5, 16, Math.PI), bowString: box(0.2, 17, 0.2),
+    quiver: new THREE.CylinderGeometry(1.7, 1.4, 9, 8), arrowsInQ: box(0.3, 3, 2.4),
+    blade: box(13, 1.6, 0.5), guardX: box(1.0, 0.8, 4.2), grip: box(3, 0.9, 0.9),
+    cape: new THREE.PlaneGeometry(10, 16, 1, 4).translate(0, -8, 0), pole: new THREE.CylinderGeometry(0.45, 0.45, 26, 5), bflag: new THREE.PlaneGeometry(6, 13, 4, 6),
+    blob: new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2),
+    hat: new THREE.ConeGeometry(8.5, 4.2, 14), hatBand: new THREE.CylinderGeometry(3.8, 3.8, 1.0, 12),
+    heroDisk: new THREE.CircleGeometry(20, 32).rotateX(-Math.PI / 2), heroRing: new THREE.RingGeometry(20, 24, 40).rotateX(-Math.PI / 2),
+    tallPole: new THREE.CylinderGeometry(0.9, 0.9, 84, 6), tallFlag: new THREE.PlaneGeometry(20, 26), flagTop: new THREE.SphereGeometry(2.4, 8, 6)
+  };
+  function mesh(g, m, x, y, z, parent, shadow) { var o = new THREE.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); if (parent) parent.add(o); if (shadow) o.castShadow = true; return o; }
+
+  // ---- 人偶：前方＝本地 +X，右手＝+Z。kind：inf 槍兵、arc 弓兵、guard 親衛、hero 武將 ----
+  // ---- 兵種造型：同一副人偶，換武器、頭盔、背後的東西，從剪影分得出來 ----
+  var BADGE_T = { inf: ['步', '#f2c21b'], arc: ['弓', '#7ed08a'], heavy: ['重', '#f2c21b'], bolt: ['弩', '#7ed08a'], siege: ['車', '#d9a066'], shield: ['盾', '#c9a0ff'], spear: ['槍', '#c9a0ff'], xbow: ['弩', '#c9a0ff'], sapper: ['工', '#c9a0ff'], camp: ['守', '#ddd'], camplord: ['將', '#ffe08a'], campbow: ['守', '#ddd'], patrol: ['巡', '#ddd'], aguard: ['將', '#ffd860'], avan: ['鋒', '#ffd860'], ascout: ['斥', '#ffd860'], ele: ['象', '#ffd860'] }, badgeMat = {};
+  function badgeMaterial(kind, side) {
+    var k = kind + side; if (badgeMat[k]) return badgeMat[k];
+    var B = BADGE_T[kind] || BADGE_T.inf, c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+    g.fillStyle = ['#2f6af0', '#e0392c', '#8a7f68', '#ffd34a', '#ffd34a'][side]; g.beginPath(); g.arc(32, 32, 31, 0, 7); g.fill();
+    g.fillStyle = side > 2 ? (side === 3 ? '#0a1a66' : '#5c0610') : B[1]; g.beginPath(); g.arc(32, 32, side > 2 ? 26 : 23, 0, 7); g.fill();
+    g.fillStyle = side > 2 ? '#fff' : '#1a1208'; g.font = 'bold 32px "Microsoft JhengHei",sans-serif'; g.textAlign = 'center'; g.fillText(B[0], 32, 44);
+    return (badgeMat[k] = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
+  }
+  var Ele = window.Elephant({ THREE: THREE, C: C, CFG: CFG, TPS: TPS, MAT: MAT, LN: LN, blob: G.blob, mesh: mesh, box: box, merge: mergeStatic, label: labelSprite, draw: drawLabel, hgt: function (x, y) { return Valley.height(x, y); }, me: function () { return ME; }, stops: function (s) { return st.stats.ele.stop[s]; } });
+  var FIG = { heavy: ['inf', 1.3], bolt: ['arc', 1.15], camp: ['inf', 1.35], campbow: ['arc', 1.25], patrol: ['inf', 1.2], shield: ['guard', 1.1], spear: ['guard', 1], xbow: ['guard', 0.98], sapper: ['guard', 1.02], aguard: ['guard', 1.75], avan: ['guard', 1.6], ascout: ['guard', 1.5] };
+  function clear(g) { while (g.children.length) g.remove(g.children[0]); }
+  function horse(p, mat) {   // 馬：身體、脖子、頭、四腿、尾巴
+    var h = new THREE.Group(); p.add(h); mesh(box(26, 9, 9), mat, 0, 16, 0, h, true); var n = mesh(box(6, 15, 5), mat, 14, 24, 0, h, true); n.rotation.z = -0.5; mesh(box(11, 5, 5), mat, 20, 30, 0, h, true); mesh(box(2, 12, 2), MAT.dark, 12, 28, 0, h).rotation.z = -0.5;
+    [[9, 3], [9, -3], [-10, 3], [-10, -3]].forEach(function (q) { mesh(box(2.6, 12, 2.6), mat, q[0], 6, q[1], h, true); }); var t = mesh(box(2, 13, 2), MAT.dark, -15, 14, 0, h); t.rotation.z = -0.5; return h;
+  }
+  function catapult(p, side) {   // 投石車：四輪車架、長拋臂、石袋
+    var g = new THREE.Group(); p.add(g); var W = new THREE.CylinderGeometry(7, 7, 3, 12).rotateX(Math.PI / 2);
+    [[13, 11], [13, -11], [-13, 11], [-13, -11]].forEach(function (q) { mesh(W, MAT.wood, q[0], 7, q[1], g, true); mesh(new THREE.CylinderGeometry(2, 2, 4, 8).rotateX(Math.PI / 2), MAT.dark, q[0], 7, q[1], g); });
+    mesh(box(42, side > 2 ? 9 : 4, 16), side > 2 ? MAT.team[side] : MAT.wood, 0, 11, 0, g, true); [-7, 7].forEach(function (z) { var a = mesh(box(3, 26, 3), MAT.wood, 4, 24, z, g, true); a.rotation.z = 0.25; }); mesh(box(4, 4, 18), MAT.metal, 1, 34, 0, g);
+    var arm = new THREE.Group(); arm.position.set(1, 34, 0); g.add(arm); mesh(box(48, 3, 3), MAT.leather, -12, 0, 0, arm, true); mesh(new THREE.DodecahedronGeometry(6, 0), MAT.stoneDk, -35, 4, 0, arm, true); mesh(box(9, 9, 9), MAT.dark, 13, -3, 0, arm, true); arm.rotation.z = 0.5;
+    mesh(new THREE.PlaneGeometry(12, 8), MAT.flag[side], 20, 24, 0, g); g.userData.arm = arm; return g;
+  }
+  function crossbow(p, k) { mesh(box(18 * k, 2, 2), MAT.wood, 8, 0, 0, p, true); var b = mesh(box(2, 2, 22 * k), MAT.metal, 15 * k, 0, 0, p, true); mesh(box(0.6, 0.6, 21 * k), MAT.string, 10 * k, 0.6, 0, p); return b; }
+  function makeFig(kind, side, hk) {
+    if (kind === 'camplord') return makeLord(side);
+    var F = FIG[kind], f, U;
+    if (kind === 'siege') {
+      f = new THREE.Group(); var b0 = new THREE.Group(), d = function () { return new THREE.Group(); }; f.add(b0); mesh(G.blob, MAT.shadow, 0, 0.3, 0, f).scale.setScalar(22); var cg = catapult(b0, side), arm = cg.userData.arm;
+      f.userData = { body: b0, legs: [d(), d()], armL: d(), armR: d(), wpn: d(), arm: arm, mats: [], kind: 'siege', phase: 0, flash: 0, atk: 0, dying: -1, face: side === 1 || side === 4 ? Math.PI : 0, hp: -1 };
+    } else if (kind === 'ele') f = Ele.fig(side); else f = makeFigBase(F ? F[0] : kind, side, hk);
+    U = f.userData; U.real = kind; if(CFG.squad.skill[kind])Pass.escort(U,side,kind);
+    if (F) {
+      U.body.scale.setScalar(F[1] * (kind === 'patrol' || kind === 'camp' || kind === 'heavy' ? 1 : 1)); var w = U.wpn, o = U.off, b = U.body, big = CFG.squad.skill[kind] || C.isAlly({ kind: kind });
+      if (big || kind === 'heavy' || kind === 'camp' || kind === 'bolt' || kind === 'patrol') clear(w);
+      if (kind !== 'shield' && kind !== 'campbow') clear(o);
+      if (kind === 'shield') { o.scale.set(1.5, 1.45, 1.75); mesh(box(10, 1.6, 1.6), MAT.metal, 6, 0, 0, w, true); }              // 幾乎遮住全身的大盾、短刀
+      if (kind === 'spear') { mesh(box(58, 1.3, 1.3), MAT.wood, 14, 0, 0, w, true); mesh(G.tip, MAT.metal, 45, 0, 0, w).scale.set(2, 2, 2); mesh(box(9, 0.6, 7), MAT.team[side], 34, 0, 4, w); }   // 特長的槍、槍旗
+      if (kind === 'xbow') { crossbow(w, 1.35); mesh(box(5, 13, 9), MAT.leather, -5, 16, 0, b, true); for (var i = 0; i < 4; i++) mesh(box(1, 8, 1), MAT.feather, -5, 25, -3 + i * 2, b); }                   // 橫弩、背箭箱
+      if (kind === 'sapper') { mesh(box(26, 2, 2), MAT.wood, 8, 0, 0, w, true); mesh(box(9, 10, 16), MAT.metal, 22, 0, 0, w, true); [-4, 4].forEach(function (z) { mesh(box(2, 40, 2), MAT.wood, -6, 24, z, b, true); }); for (i = 0; i < 5; i++) mesh(box(1.6, 1.6, 9), MAT.wood, -6, 9 + i * 8, 0, b); }   // 大鎚、背梯子
+      if (kind === 'heavy') { mesh(box(30, 2, 2), MAT.dark, 8, 0, 0, w, true); mesh(box(9, 16, 2), MAT.metal, 20, 0, 0, w, true); mesh(box(9, 5, 20), MAT.metal, 0, 21, 0, b, true); }                         // 雙面大斧、寬肩甲
+      if (kind === 'bolt') crossbow(w, 1.1);
+      if (kind === 'camp') { mesh(G.shaft, MAT.wood, 6, 0, 0, w, true); mesh(new THREE.DodecahedronGeometry(6, 0), MAT.stoneDk, 24, 0, 0, w, true); mesh(box(8, 5, 19), MAT.leather, -1, 21, 0, b, true); [-1, 1].forEach(function (s) { var hn = mesh(new THREE.ConeGeometry(1.6, 9, 6), MAT.feather, -0.5, 29, s * 5, b); hn.rotation.x = s * 0.7; }); }   // 石頭鎚、獸皮、雙角
+      if (kind === 'patrol') { mesh(G.longShaft, MAT.wood, 8, 0, 0, w, true); mesh(box(5, 7, 5), MAT.gold, 30, -4, 0, w); mesh(new THREE.PlaneGeometry(14, 18), MAT.flag[2], -4, 38, 0, b); mesh(box(1, 34, 1), MAT.wood, -4, 28, 0, b); }                                                         // 長竿掛燈籠、背旗
+      if (kind === 'aguard') { mesh(box(26, 2.4, 2.4), MAT.dark, 8, 0, 0, w, true); mesh(box(11, 11, 14), MAT.stoneDk, 22, 0, 0, w, true); var sh = mesh(box(3, 30, 24), MAT.team[side], 6, 1, -5, o, true); mesh(box(3.6, 20, 3), MAT.gold, 6.3, 1, -5, o); mesh(box(3.6, 3, 16), MAT.gold, 6.3, 4, -5, o); mesh(box(9, 6, 23), MAT.gold, 0, 21, 0, b, true); }   // 門板大盾＋石鎚
+      if (kind === 'avan' || kind === 'ascout') { var hs = horse(f, kind === 'avan' ? MAT.boots : MAT.leather); hs.scale.setScalar(1.55); U.lift = 22; U.legs[0].rotation.x = -0.6; U.legs[1].rotation.x = 0.6; }
+      if (kind === 'avan') { mesh(box(56, 1.8, 1.8), MAT.dark, 16, 0, 0, w, true); mesh(G.tip, MAT.metal, 47, 0, 0, w).scale.set(2.6, 2.6, 2.6); mesh(box(1.4, 60, 1.4), MAT.gold, -5, 38, 0, b, true); mesh(new THREE.PlaneGeometry(30, 22), MAT.flag[side], -20, 56, 0, b); }   // 騎馬、長槍、大旗
+      if (kind === 'ascout') { mesh(box(16, 1.4, 1.4), MAT.metal, 8, 0, 0, w, true); mesh(new THREE.ConeGeometry(9, 26, 7), MAT.teamDk[side], -3, 14, 0, b, true); mesh(new THREE.ConeGeometry(6.5, 13, 7), MAT.teamDk[side], -0.8, 28, 0, b, true); var sc2 = mesh(box(24, 1, 5), MAT.teamLt[side], -15, 21, 0, b); sc2.rotation.z = -0.15; }   // 騎馬、斗篷兜帽、長飄帶、沒有旗
+    }
+    if (side > 2 && kind !== 'siege') { mesh(box(1.4, 26, 1.4), MAT.gold, -5, 30, 0, U.body, true); mesh(new THREE.PlaneGeometry(15, 11), MAT.flag[side], -12.5, 38, 0, U.body); }   // 加派、多出來的兵：背後金桿深色旗
+    if (BADGE_T[kind]) { if (U.badge) f.remove(U.badge); var bg = new THREE.Sprite(badgeMaterial(kind, side)); bg.position.set(0, kind === 'ele' ? 135 : 52, 0); bg.scale.set(22, 22, 1); bg.renderOrder = 9; bg.visible = false; f.add(bg); U.badge = bg; }
+    if (CFG.squad.skill[kind]) { var mk = new THREE.Mesh(new THREE.RingGeometry(10, 12.5, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x6ecbce, transparent: true, opacity: 0.46, depthWrite: false })); mk.position.y = 0.9; mk.visible = false; f.add(mk); U.mark = mk; }   // 目前隊伍腳下綠圈
+    if (kind === 'siege') { mergeStatic(cg, [], true); mergeStatic(arm, [], true); }
+    if (hs) mergeStatic(hs, [], true);
+    if(kind!=='siege'&&kind!=='ele') Army.fit(f,kind,side,hk);
+    return f;
+  }
+
+  var LORD = 1.7;
+  function makeLord(side) {
+    var f = makeFig('heavy', side), U = f.userData; U.real = 'camplord';
+    mesh(box(1.6, 62, 1.6), MAT.gold, -8, 33, 0, f, true); mesh(new THREE.PlaneGeometry(26, 18), MAT.flag[2], -21.5, 54, 0, f);
+    if (U.badge) f.remove(U.badge); var b = new THREE.Sprite(badgeMaterial('camplord', side)); b.position.set(0, 52, 0); b.scale.set(22, 22, 1); b.renderOrder = 9; b.visible = false; f.add(b); U.badge = b;
+    return f;
+  }
+  function makeFigBase(kind, side, hk) {
+    var big = 1;
+    var root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+    var isHero = kind === 'hero', cast = isHero;
+    // 親衛用深色上衣＋黑鐵盔＋白羽，和金盔將領分開
+    var isG = kind === 'guard', tunic = (isG ? MAT.teamDk[side] : MAT.team[side]).clone(), sleeve = tunic;
+    var trim = isG ? MAT.dark : MAT.gold;
+    var mats = [tunic];
+    mesh(G.blob, MAT.shadow, 0, 0.3, 0, root).scale.setScalar(isHero ? 9 : 6.5);
+    var legs = [];
+    [-1, 1].forEach(function (s) {
+      var p = new THREE.Group(); p.position.set(0, 10, s * 2.2); body.add(p);
+      mesh(G.leg, MAT.pants, 0, 0, 0, p, cast); mesh(G.foot, MAT.boots, 0, 0, 0, p, cast); legs.push(p);
+    });
+    mesh(G.torso, tunic, 0, 15, 0, body, cast);
+    mesh(G.skirt, MAT.teamDk[side], 0, 11.2, 0, body);
+    mesh(G.belt, MAT.leather, 0, 11.4, 0, body);
+    if (kind !== 'arc') mesh(G.plate, kind === 'inf' ? MAT.metal : trim, 2.6, 15.5, 0, body);
+    var head = new THREE.Group(); head.position.set(0, 23.2, 0); body.add(head);
+    mesh(G.head, MAT.skin, 0, 0, 0, head, cast);
+    mesh(G.eye, MAT.eye, 3.0, 0.5, 1.25, head); mesh(G.eye, MAT.eye, 3.0, 0.5, -1.25, head); mesh(G.nose, MAT.skin, 3.3, -0.4, 0, head);
+    if (kind === 'arc') {
+      // 弓兵戴大斗笠（草黃色寬錐，直徑約頭的 2.5 倍），俯瞰縮小也和槍兵的鐵盔分得出
+      mesh(G.cap, MAT.leather, -0.2, 0.4, 0, head).scale.set(1, 1.05, 1);
+      mesh(G.hat, MAT.straw, 0, 3.6, 0, head); mesh(G.hatBand, MAT.leather, 0, 2.4, 0, head);
+    } else {
+      mesh(G.helm, kind === 'inf' ? MAT.metal : trim, -0.2, 0.6, 0, head);
+      mesh(G.rim, MAT.teamLt[side], -0.2, 0.7, 0, head);
+      if (kind === 'inf') mesh(G.plume, MAT.team[side], -0.6, 4.6, 0, head);
+      else if (kind === 'guard') { mesh(G.plumeTall, MAT.feather, -0.5, 6.6, 0, head); }
+      else { var h1 = mesh(G.crestHorn, MAT.gold, 0.6, 5.5, 1.8, head); h1.rotation.x = -0.45; var h2 = mesh(G.crestHorn, MAT.gold, 0.6, 5.5, -1.8, head); h2.rotation.x = 0.45; mesh(G.plumeTall, MAT.teamLt[side], -1.4, 6.5, 0, head).scale.set(1.2, 1.2, 1.2); }
+    }
+    var arms = [];
+    [-1, 1].forEach(function (s) {
+      var p = new THREE.Group(); p.position.set(0, 19.2, s * 5.5); body.add(p);
+      mesh(G.arm, sleeve, 0, 0, 0, p, cast); mesh(G.pad, kind === 'arc' ? MAT.leather : (kind === 'inf' ? MAT.metal : trim), 0, 0, 0, p).scale.set(1, 0.8, 1); mesh(G.hand, MAT.skin, 0, -8.6, 0, p);
+      arms.push(p);
+    });
+    var armL = arms[0], armR = arms[1], wpn = new THREE.Group(); wpn.position.set(0, -8.6, 0); armR.add(wpn);
+    var off = new THREE.Group(); off.position.set(0, -8, 0); armL.add(off);
+    if (kind === 'inf') {
+      mesh(G.shaft, MAT.wood, 8, 0, 0, wpn, cast); mesh(G.tip, MAT.metal, 26.5, 0, 0, wpn);
+      mesh(G.roundShield, MAT.team[side], 1.5, 1, -1.4, off, cast); mesh(G.boss, MAT.metal, 1.5, 1, -2.2, off);
+    } else if (kind === 'arc') {
+      var bow = mesh(G.bow, MAT.wood, 1.2, 0, 0, off); bow.rotation.z = -Math.PI / 2;
+      mesh(G.bowString, MAT.string, 1.2, 0, 0, off);
+      var q = mesh(G.quiver, MAT.leather, -3.6, 17, 1.5, body); q.rotation.x = 0.35; mesh(G.arrowsInQ, MAT.feather, -3.6, 22.2, 3.0, body).rotation.x = 0.35;
+    } else if (kind === 'guard') {
+      mesh(G.grip, MAT.leather, 0.5, 0, 0, wpn); mesh(G.guardX, MAT.metal, 2.2, 0, 0, wpn); mesh(G.blade, MAT.metal, 9, 0, 0, wpn, cast);
+      mesh(G.shieldRim, MAT.metal, 1.2, 1, -1.6, off); mesh(G.towerShield, MAT.team[side], 1.4, 1, -1.65, off, cast);
+    } else {
+      if (hk === 'gong') {   // 弓將：大弓＋箭筒
+        var hb = mesh(G.bow, MAT.wood, 1.2, 0, 0, off); hb.rotation.z = -Math.PI / 2; hb.scale.set(1.4, 1.4, 1.4); mesh(G.bowString, MAT.string, 1.2, 0, 0, off).scale.set(1.4, 1.4, 1.4);
+        var hq = mesh(G.quiver, MAT.leather, -3.6, 17, 1.5, body); hq.rotation.x = 0.35; mesh(G.arrowsInQ, MAT.feather, -3.6, 22.2, 3.0, body).rotation.x = 0.35;
+      } else if (hk === 'jun') {   // 軍師：金頭長杖＋左手金羽扇
+        mesh(G.longShaft, MAT.wood, 10, 0, 0, wpn, true); mesh(G.tip, MAT.gold, 33, 0, 0, wpn).scale.set(2.2, 2.2, 2.2);
+        mesh(G.boss, MAT.gold, 1.5, 1, -2.2, off).scale.set(2.6, 2.6, 2.6);
+      } else {   // 猛將：大戟
+        mesh(G.longShaft, MAT.dark, 10, 0, 0, wpn, true); var gl = mesh(G.glaive, MAT.metal, 34, 1.6, 0, wpn, true); gl.rotation.z = side ? 0 : 0.25;
+        if (side) mesh(G.tip, MAT.metal, 33, 0, 0, wpn).scale.set(1.6, 1.6, 1.6);
+      }
+      var cape = mesh(G.cape, MAT.cape[side], -3.1, 20.5, 0, body); cape.rotation.y = Math.PI / 2; root.userData.cape = cape;
+      [-1, 1].forEach(function (s) { mesh(G.pole, MAT.wood, -4, 30, s * 2.6, body); var fl = mesh(G.bflag, MAT.flag[side], -4, 36, s * 2.6 + s * 3.2, body); fl.rotation.y = Math.PI / 2; Pass.banner(fl,side,hk,s); });
+      // 指揮官俯瞰才顯示的將領標記：腳下大光圈（隊色＋金邊）、頭上高聳大背旗（金桿＋隊色大旗＋金頂）
+      var deco = new THREE.Group(); root.add(deco); root.userData.deco = deco;
+      mesh(G.heroDisk, MAT.ringTeam[side], 0, 0.8, 0, deco); mesh(G.heroRing, side ? MAT.ringRed : MAT.ringGold, 0, 1.0, 0, deco);
+      mesh(G.tallPole, MAT.gold, -6, 62, 0, deco); mesh(G.tallFlag, MAT.flag[side], -6, 88, 10, deco);
+      mesh(G.flagTop, MAT.gold, -6, 105, 0, deco);
+    }
+    if(isHero) Pass.armor(body, head, cape, side, hk, MAT, G);
+    var sc = { inf: 1, arc: 0.95, guard: 1.12, hero: 1.8 }[kind] * big;
+    body.scale.setScalar(sc);
+    if (0) { var bdg = new THREE.Sprite(badgeMaterial(kind, side)); bdg.position.set(0, 48, 0); var bs = kind === 'guard' ? 26 : 19; bdg.scale.set(bs, bs, 1); bdg.renderOrder = 9; bdg.visible = false; root.add(bdg); root.userData.badge = bdg; }
+    root.userData = Object.assign(root.userData, { body: body, legs: legs, off: off, armL: armL, armR: armR, wpn: wpn, mats: mats, kind: kind, phase: vr() * 6, flash: 0, atk: 0, dying: -1, face: side === 1 ? Math.PI : 0, hp: -1 });
+    return root;
+  }
+
+  // 人偶動畫：走路手腳交替、攻擊揮動、受擊閃白
+
+  // 回傳 [右臂z, 右臂x, 武器z, 武器y, 左臂z, 左臂x, 轉身, 前傾]；spin＝整圈轉身（不跟包絡淡出）
+  var TAU = Math.PI * 2, HPOSE = {
+    '右斜劈': function (q) { return [2.9 - 2.0 * q, -1.3 + 2.2 * q, -0.4 - 0.8 * q, 0.9, 0.2, 0, 0.7 - 1.4 * q, 0.1]; },
+    '左斜劈': function (q) { return [2.9 - 2.0 * q, 1.2 - 2.4 * q, -0.4 - 0.8 * q, -0.9, 0.6, 0, -0.7 + 1.4 * q, 0.1]; },
+    '橫掃':   function (q) { return [1.3, -1.6 + 3.2 * q, -1.5, 1.4, 0.9, 0, -1.0 + 2.0 * q, 0]; },
+    '下劈':   function (q) { return [3.1 - 2.6 * q, -0.2, -0.3 - 1.0 * q, 0, 2.6 - 2.0 * q, 0.3, 0, 0.5 * q]; },
+    '回身斬': function (q) { return [1.5, -1.3, -1.3, 1.2, 1.2, 0.4, TAU * q, 0, 1]; },
+    '突刺':   function (q) { return [1.57, -0.3, -1.57, 0, -0.6, 0.2, -0.6, 0.4]; },
+    '點射':   function (q, a) { return [1.3 - 0.5 * a, -0.2, -0.75, 0, 1.45, 0.25, 0, 0]; },
+    '雙矢':   function (q) { var d = Math.abs(Math.sin(TAU * q)); return [1.3 - 0.6 * d, -0.2, -0.75, 0, 1.45, 0.6, 0.25, 0]; },
+    '散射':   function (q, a) { return [1.2 - 0.5 * a, -0.6, -0.75, 0, 1.3, 1.1, (q - 0.5) * 1.2, 0]; },
+    '拉滿':   function (q, a) { return [1.4 - 1.3 * a, -0.9 * a, -0.75, 0, 1.55, 0.2, 0, -0.25]; },
+    '回身射': function (q, a) { return [1.2 - 0.5 * a, -0.2, -0.75, 0, 1.45, 0.25, TAU * q, 0, 1]; },
+    '貫射':   function (q, a) { return [2.2 - 0.5 * a, -0.3, -0.75, 0, 2.3, 0.2, 0, -0.35]; },
+    '左揮扇': function (q, a) { return [0.8, 0, -0.75, 0, 0.4 + 1.8 * a, -1.2 + 2.4 * q, -0.4 + 0.8 * q, 0]; },
+    '右揮扇': function (q, a) { return [2.0, -1.2 + 2.4 * q, -0.75 - 0.6 * a, 0.6, 0.3, 0, 0.4 - 0.8 * q, 0]; },
+    '橫揮':   function (q) { return [1.5, -1.6 + 3.2 * q, -1.5, 1.2, 0.5, 0, (q - 0.5) * 1.6, 0]; },
+    '點符':   function (q) { return [1.6, 0, -1.57, 0, 1.2, 0.5, 0, 0.25]; },
+    '旋身':   function (q) { return [1.4, -1.2, -1.2, 1.0, 1.4, 1.2, TAU * q, 0, 1]; },
+    '氣勁':   function (q) { return [1.5, 0.3, -0.75, 0, 1.5, -0.3, 0, 0.3]; }
+  };
+  function animFig(f, dt, moving, atkStart, sty) {
+    var u = f.userData, k = u.kind; if (k === 'ele') return Ele.walk(f, dt, moving, atkStart); if (u.rig) return Army.walk(u, dt, moving, atkStart && !u.rig.H);
+    if (atkStart) { u.atk = 0.28; u.sty = sty; }
+    if (u.atk > 0) u.atk -= dt;
+    u.phase += moving ? dt * (k === 'hero' ? 11 : 9) : 0;
+    var sw = moving ? Math.sin(u.phase) * 0.75 : 0;
+    u.legs[0].rotation.z = sw; u.legs[1].rotation.z = -sw;
+    if (u.lift) { u.legs[0].rotation.z = u.legs[1].rotation.z = 0.5; }
+    u.body.position.y = (u.lift || 0) + (moving ? Math.abs(Math.cos(u.phase)) * 0.9 : 0);
+    var a = u.atk > 0 ? Math.sin((0.28 - u.atk) / 0.28 * Math.PI) : 0;
+    if (k === 'arc') {
+      u.armL.rotation.z = 1.45; u.armL.rotation.x = 0.25;          // 弓舉在前
+      u.armR.rotation.z = 1.2 - a * 0.6; u.armR.rotation.x = -0.2;  // 拉弦
+    } else if (k === 'hero') {
+      u.armL.rotation.z = -sw * 0.5 + 0.2;
+      if (u.armLx0 === undefined) u.armLx0 = u.armL.rotation.x;
+      var P = u.atk > 0 && HPOSE[u.sty];
+      if (P) {
+        var q = (0.28 - u.atk) / 0.28, r = P(q, a), b = Math.min(1, a * 2.5), m = function (r0, v) { return r0 + (v - r0) * b; };
+        u.armR.rotation.z = m(0.7, r[0]); u.armR.rotation.x = m(0, r[1]); u.wpn.rotation.z = m(-0.75, r[2]); u.wpn.rotation.y = m(0, r[3]);
+        u.armL.rotation.z = m(u.armL.rotation.z, r[4]); u.armL.rotation.x = m(u.armLx0, u.armLx0 + r[5]);
+        f.rotation.y += r[8] ? r[6] : r[6] * b; u.body.rotation.z = -r[7] * b;
+      } else {
+        u.armR.rotation.z = 0.7 + a * 1.4; u.armR.rotation.x = -a * 1.1; u.wpn.rotation.z = -0.75 + a * -0.4; u.wpn.rotation.y = a * 0.9;
+        u.armL.rotation.x = u.armLx0; u.body.rotation.z = 0;
+      }
+      if (u.cape) u.cape.rotation.z = 0.15 + (moving ? 0.35 + Math.sin(u.phase * 0.5) * 0.08 : 0);
+    } else {
+      u.armL.rotation.z = 0.45 - sw * 0.2;                              // 盾在前
+      u.armR.rotation.z = 0.55 - sw * 0.3 + a * 1.1; u.wpn.rotation.z = -0.55 - a * 0.5;
+    }
+    if (u.flash > 0) { u.flash -= dt; var e = Math.max(0, u.flash / 0.15); u.mats.forEach(function (m) { m.emissive.setRGB(e, e, e); }); }
+  }
+
+  // ---- 地面、道路、樹、石 ----
+  var world = new THREE.Group(); scene.add(world);
+  function distToLane(x, y) {
+    var best = 1e9;
+    CFG.map.lanes.forEach(function (p) {
+      for (var i = 1; i < p.length; i++) {
+        var ax = p[i - 1][0], ay = p[i - 1][1], bx = p[i][0], by = p[i][1], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+        var t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)), ex = ax + dx * t - x, ey = ay + dy * t - y;
+        best = Math.min(best, Math.sqrt(ex * ex + ey * ey));
+      }
+    });
+    return best;
+  }
+  // ---- 迷霧罩暗：低解析視野貼圖（白＝看得到），地面、樹、石頭的 shader 乘上它；每次往新視野靠一點，邊緣柔、不閃 ----
+  var FW = 360, FH = Math.round(FW * MH / MW), fogC = document.createElement('canvas'), fogN = document.createElement('canvas'), fogT = 0, fogFresh = true;
+  fogC.width = fogN.width = FW; fogC.height = fogN.height = FH;
+  var fogG = fogC.getContext('2d'), fogH = fogN.getContext('2d'), fogTex = new THREE.CanvasTexture(fogC), fogBlob = {};
+  function blob(R) {   // 半徑 R 的柔邊圓：R−45 內全亮，R＋25 外全暗
+    if (fogBlob[R]) return fogBlob[R];
+    var k = FW / MW, o = (R + 25) * k, c = document.createElement('canvas'); c.width = c.height = Math.ceil(o * 2);
+    var g = c.getContext('2d'), gr = g.createRadialGradient(o, o, (R - 45) * k, o, o, o); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); return (fogBlob[R] = c);
+  }
+  function updFog(now) {
+    if (!fogFresh && now - fogT < 60) return; fogT = now;
+    var k = FW / MW;
+    fogH.globalCompositeOperation = 'source-over'; fogH.fillStyle = seeAll() ? '#fff' : '#000'; fogH.fillRect(0, 0, FW, FH);
+    if (!seeAll()) C.sightCircles(st, ME).forEach(function (c) { var b = blob(c[2]), o = (c[2] + 25) * k; fogH.drawImage(b, c[0] * k - o, c[1] * k - o); });
+    fogG.globalAlpha = fogFresh ? 1 : 0.3; fogG.drawImage(fogN, 0, 0); fogG.globalAlpha = 1; fogFresh = false; fogTex.needsUpdate = true;
+  }
+  function fogged(m) {
+    m.onBeforeCompile = function (s) {
+      s.uniforms.sightMap = { value: fogTex };
+      s.vertexShader = 'varying vec2 vSight;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 swp = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n swp = instanceMatrix * swp;\n#endif\n swp = modelMatrix * swp; vSight = vec2(swp.x / ' + MW.toFixed(1) + ', 1.0 - swp.z / ' + MH.toFixed(1) + ');');
+      s.fragmentShader = 'uniform sampler2D sightMap;\nvarying vec2 vSight;\n' + s.fragmentShader.replace('#include <fog_fragment>', 'gl_FragColor.rgb *= mix(vec3(0.36, 0.40, 0.50), vec3(1.0), texture2D(sightMap, clamp(vSight, 0.0, 1.0)).r);\n#include <fog_fragment>');
+    };
+    return m;
+  }
+  [MAT.trunk, MAT.leaf, MAT.leaf2, MAT.rock].forEach(fogged);
+  function buildGround() {
+    var S = 3072 / MW;
+    var tex = canvasTex(3072, Math.round(3072 * MH / MW), function (g, w, h) {
+      var gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#697951'); gr.addColorStop(0.5, '#667451'); gr.addColorStop(1, '#697d5f'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      for (var i = 0; i < 2600; i++) { var x = vr() * w, y = vr() * h, r = 6 + vr() * 26; g.fillStyle = 'rgba(' + (vr() < 0.5 ? '29,56,47' : '154,134,76') + ',' + (0.08 + vr() * 0.12) + ')'; g.beginPath(); g.ellipse(x, y, r, r * 0.6, vr() * 3, 0, 7); g.fill(); }
+      g.lineWidth = 1.2;
+      for (i = 0; i < 9000; i++) { x = vr() * w; y = vr() * h; g.strokeStyle = vr() < 0.5 ? 'rgba(40,80,25,.55)' : 'rgba(140,180,80,.45)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (vr() - 0.5) * 3, y - 3 - vr() * 4); g.stroke(); }
+      for (i = 0; i < 260; i++) { x = vr() * w; y = vr() * h; g.fillStyle = ['#f2e35a', '#ffffff', '#e48ad8'][i % 3]; g.fillRect(x, y, 2, 2); }
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      function lanes(width, col) { g.strokeStyle = col; g.lineWidth = width * S; CFG.map.lanes.forEach(function (p) { g.beginPath(); g.moveTo(p[0][0] * S, p[0][1] * S); for (var j = 1; j < p.length; j++) g.lineTo(p[j][0] * S, p[j][1] * S); g.stroke(); }); }
+      lanes(96, 'rgba(90,70,40,.55)'); lanes(80, '#977c5d'); lanes(66, '#b19677');
+      for (i = 0; i < 7000; i++) { x = vr() * w; y = vr() * h; if (distToLane(x / S, y / S) < 36) { g.fillStyle = vr() < 0.5 ? 'rgba(80,60,35,.6)' : 'rgba(200,175,135,.6)'; g.fillRect(x, y, 2 + vr() * 3, 2 + vr() * 2); } }
+      HanLand.paint(g,CFG.map,S,w,h);
+      CFG.map.base.forEach(function (b) { g.fillStyle = '#9c9686'; g.beginPath(); g.arc(b[0] * S, b[1] * S, 150 * S, 0, 7); g.fill(); g.strokeStyle = '#7d786a'; g.lineWidth = 2; for (var r = 30; r < 150; r += 24) { g.beginPath(); g.arc(b[0] * S, b[1] * S, r * S, 0, 7); g.stroke(); } });
+    });
+    var ground = mesh(Valley.land(MW,MH,CFG.map,st.towers,distToLane), fogged(lam(0xffffff, { map: tex })), MW / 2, 0, MH / 2, world);
+    ground.receiveShadow = true; HanLand.soil(ground.material);
+    var outer = mesh(new THREE.PlaneGeometry(12000, 12000).rotateX(-Math.PI / 2), fogged(lam(0x516953)), MW / 2, -0.6, MH / 2, world); outer.receiveShadow = true;
+    // 樹（InstancedMesh）＋石頭
+    var trees = [], rocks = [];
+    function okSpot(x, y) {
+      if (x > -20 && x < MW + 20 && y > -20 && y < MH + 20) {
+        if (distToLane(x, y) < 85) return false;
+        for (var i = 0; i < 2; i++) if (Math.hypot(x - CFG.map.base[i][0], y - CFG.map.base[i][1]) < 260) return false;
+        for (i = 0; i < 2; i++) if (Math.hypot(x - CFG.elephant.pits[i][0], y - CFG.elephant.pits[i][1]) < CFG.elephant.leash + 50) return false;   // 象坑裡不長樹
+        for (i = 0; i < CFG.map.points.length; i++) if (Math.hypot(x - CFG.map.points[i].x, y - CFG.map.points[i].y) < 200) return false;
+        for (i = 0; i < st.towers.length; i++) if (Math.hypot(x - st.towers[i].x, y - st.towers[i].y) < 70) return false;
+      }
+      return true;
+    }
+    for (var i = 0; i < 4200 && trees.length < 1000; i++) {
+      var x = -700 + vr() * (MW + 1400), y = -500 + vr() * (MH + 1000);
+      var inside = x > 0 && x < MW && y > 0 && y < MH;
+      if (inside && vr() < 0.55) continue;
+      if (okSpot(x, y)) trees.push([x, y, 0.8 + vr() * 0.7, vr() * 6]);
+    }
+    for (i = 0; i < 1200 && rocks.length < 220; i++) { x = vr() * MW; y = vr() * MH; if (okSpot(x, y) || (distToLane(x, y) > 45 && distToLane(x, y) < 60)) rocks.push([x, y, 2 + vr() * 6, vr() * 6]); }
+    var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=new THREE.Vector3(),pv=new THREE.Vector3(); Valley.forest(world,trees,CFG.map,distToLane,fogged);
+  var rockG = new THREE.DodecahedronGeometry(1, 0), rI = new THREE.InstancedMesh(rockG, MAT.rock, rocks.length);
+    rocks.forEach(function (r, j) { q.setFromAxisAngle(new THREE.Vector3(0.3, 1, 0.2).normalize(), r[3]); sv.set(r[2] * 1.3, r[2] * 0.8, r[2]); pv.set(r[0], Valley.height(r[0],r[1])+r[2] * 0.3, r[1]); m4.compose(pv, q, sv); rI.setMatrixAt(j, m4); });
+    rI.castShadow = true; world.add(rI);
+  }
+
+  // ---- 文字貼圖（名字、血條、傷害數字） ----
+  function labelSprite(w, h, scale) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var t = new THREE.CanvasTexture(c), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
+    s.scale.set(scale * w / h, scale, 1); s.renderOrder = 10; s.userData = { c: c, g: c.getContext('2d'), t: t, key: '' };
+    return s;
+  }
+  function drawLabel(s, name, frac, col) {
+    var key = name + '|' + Math.round(frac * 60); if (s.userData.key === key) return; s.userData.key = key;
+    var g = s.userData.g, w = s.userData.c.width, h = s.userData.c.height;
+    g.clearRect(0, 0, w, h);
+    var bh = name ? h * 0.32 : h * 0.7, by = h - bh - 2;
+    if (name) { g.font = 'bold ' + Math.round(h * 0.42) + 'px "Microsoft JhengHei",sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(name, w / 2, h * 0.45); g.fillStyle = col; g.fillText(name, w / 2, h * 0.45); }
+    g.fillStyle = 'rgba(0,0,0,.8)'; g.fillRect(4, by, w - 8, bh);
+    g.fillStyle = frac > 0.5 ? '#5fd35f' : frac > 0.25 ? '#e8c64a' : '#e0503c'; g.fillRect(7, by + 3, (w - 14) * Math.max(0, frac), bh - 6);
+    s.userData.t.needsUpdate = true;
+  }
+  var numTex = {};
+  function numTexture(txt, col) {
+    var k = txt + col; if (numTex[k]) return numTex[k];
+    var c = document.createElement('canvas'); c.width = 128; c.height = 64; var g = c.getContext('2d');
+    g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = 'rgba(0,0,0,.9)'; g.strokeText(txt, 64, 48); g.fillStyle = col; g.fillText(txt, 64, 48);
+    return (numTex[k] = new THREE.CanvasTexture(c));
+  }
+
+  // ---- 塔、主堡、據點 ----
+  function makeTower(t) {
+    var grp = new THREE.Group(), up = new THREE.Group(); grp.add(up);
+    grp.position.set(t.x, 0, t.y);
+    var parts=[[],[]],cracks=[],i;
+    var fl=HanLand.watch(up,t.side,parts,cracks);
+    var archer=makeFig('arc',t.side);archer.position.set(t.side?-17:17,64,0);archer.rotation.y=t.side?Math.PI:0;archer.scale.setScalar(.83);up.add(archer);
+  // 廢墟
+    var ruin = new THREE.Group(); ruin.visible = false; grp.add(ruin);
+    mesh(new THREE.CylinderGeometry(20, 24, 14, 10), MAT.stoneDk, 0, 7, 0, ruin, true);
+    for (i = 0; i < 9; i++) { var rb = mesh(box(8 + vr() * 6, 5 + vr() * 4, 6 + vr() * 5), MAT.stone, (vr() - 0.5) * 70, 3, (vr() - 0.5) * 70, ruin, true); rb.rotation.set(vr(), vr() * 3, vr()); }
+    var lab = labelSprite(256, 40, 9); lab.position.set(0, 138, 0); grp.add(lab);
+    world.add(grp); lazy(up); lazy(ruin);
+    return { grp: grp, up: up, ruin: ruin, parts: parts, cracks: cracks, lab: lab, flag: fl, archer: archer, lastShot: t.shotT, hp: t.hp };
+  }
+  function makeBase(b) {
+    var grp = new THREE.Group(); grp.position.set(b.x, 0, b.y); var s = b.side, dir = s ? -1 : 1;
+    grp.rotation.y = s ? Math.PI : 0;
+    var W = 150, H = 34, T = 10;
+    // 城牆（正面留城門）
+    mesh(box(T, H, W), MAT.stone, -W / 2, H / 2, 0, grp, true);
+    mesh(box(W, H, T), MAT.stone, 0, H / 2, -W / 2, grp, true);
+    mesh(box(W, H, T), MAT.stone, 0, H / 2, W / 2, grp, true);
+    mesh(box(T, H, 55), MAT.stone, W / 2, H / 2, -47.5, grp, true);
+    mesh(box(T, H, 55), MAT.stone, W / 2, H / 2, 47.5, grp, true);
+    mesh(box(T + 2, 14, 40), MAT.stone2, W / 2, H - 7 + 6, 0, grp, true);      // 城門上方
+    mesh(box(4, H - 8, 38), MAT.door, W / 2 + 3, (H - 8) / 2, 0, grp);           // 城門
+    for (var i = 0; i < 4; i++) mesh(box(1, H - 10, 1.2), MAT.dark, W / 2 + 5.2, (H - 8) / 2, -15 + i * 10, grp);
+    // 城垛
+    for (i = -6; i <= 6; i++) {
+      mesh(box(6, 7, 11), MAT.stone2, -W / 2, H + 3.5, i * 11.5, grp); mesh(box(11, 7, 6), MAT.stone2, i * 11.5, H + 3.5, -W / 2, grp); mesh(box(11, 7, 6), MAT.stone2, i * 11.5, H + 3.5, W / 2, grp);
+      if (Math.abs(i) > 2) mesh(box(6, 7, 11), MAT.stone2, W / 2, H + 3.5, i * 11.5, grp);
+    }
+    // 角樓
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (c) {
+      mesh(new THREE.CylinderGeometry(14, 16, 56, 10), MAT.stone, c[0] * W / 2, 28, c[1] * W / 2, grp, true);
+      var r = mesh(new THREE.ConeGeometry(19, 22, 8), MAT.roof[s], c[0] * W / 2, 67, c[1] * W / 2, grp, true);
+    });
+    // 主樓：白牆＋兩層屋頂
+    mesh(box(64, 34, 64), MAT.plaster, -8, 17, 0, grp, true);
+    mesh(box(66, 4, 66), MAT.wood, -8, 35, 0, grp);
+    var r1 = mesh(new THREE.ConeGeometry(62, 22, 4), MAT.roof[s], -8, 47, 0, grp, true); r1.rotation.y = Math.PI / 4;
+    mesh(box(38, 22, 38), MAT.plaster, -8, 62, 0, grp, true);
+    var r2 = mesh(new THREE.ConeGeometry(40, 24, 4), MAT.roof[s], -8, 84, 0, grp, true); r2.rotation.y = Math.PI / 4;
+    mesh(box(2, 10, 18), MAT.dark, 25, 20, 0, grp); mesh(box(2, 10, 12), MAT.dark, 12, 62, 0, grp);
+    mesh(new THREE.CylinderGeometry(1, 1, 40, 5), MAT.wood, -8, 110, 0, grp);
+    var fl = mesh(new THREE.PlaneGeometry(30, 18), MAT.flag[s], -8, 120, 16, grp); fl.rotation.y = Math.PI / 2;
+    // 材質逐座複製，英雄走進主堡範圍時整座城半透明（原本屋頂、城牆會擋住城裡的英雄）
+    HanLand.palace(grp,s,fl);var fades = [];
+    var roofy = [MAT.roof[s], MAT.plaster, MAT.wood, MAT.dark];   // 1＝屋頂與主樓；2＝城牆，只有擋到自己的武將時才一起淡化
+    grp.traverse(function (o) { if (o.isMesh && o !== fl) { var rf = o.userData.roof || roofy.indexOf(o.material) >= 0; o.material = o.material.clone(); o.material.userData.fade = rf ? 1 : 2; } });
+    var lab = labelSprite(320, 40, 12); lab.position.set(0, 150, 0); grp.add(lab);
+    var wrap = new THREE.Group(); wrap.position.copy(grp.position); grp.position.set(0, 0, 0); wrap.add(grp); world.add(wrap);
+    return { wrap: wrap, grp: grp, lab: lab, lastShot: b.shotT, hp: b.hp, flag: fl, fades: fades, faded: false };
+  }
+  // ---- 據點：六種各一個造型，圈、旗、名牌共用 ----
+  var ORE = new THREE.MeshLambertMaterial({ color: 0x9fe8ff, emissive: 0x1f6f90 });
+  var PN = { mine: '鐵礦', barr: '兵營', siege: '投石場', stable: '馬場', pass: '關隘', fort: '中央要塞' }, PD = { mine: '精鐵 +120／分', barr: '後備兵 +2／分、可補親衛、可回城', siege: '每 20 秒三路各 1 台投石車（血 840），5:00 到期', stable: '全軍移速 +35%，5:00 到期', pass: '該路每波 +2 步兵', fort: '全軍攻擊 +15%' };
+
+  function mergeStatic(root, skip, flat) {   // flat：只併直屬這一層（底下的群組會自己轉，不能併進來）
+    root.updateMatrixWorld(true); var inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), by = {};
+    root.traverse(function (o) {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || skip.indexOf(o) >= 0 || Array.isArray(o.material) || o.material.transparent || o.children.length || flat && o.parent !== root) return;
+      for (var q = o; q !== root; q = q.parent) if (!q.visible) return;
+      var A = o.geometry.attributes, k = [o.material.uuid, !!o.castShadow, !!o.receiveShadow, o.renderOrder, Object.keys(A).sort().map(function (n) { return n + A[n].itemSize + A[n].normalized + A[n].array.constructor.name; }).join()].join('|'); (by[k] = by[k] || []).push(o);
+    });
+    for (var k in by) {
+      var L = by[k]; if (L.length < 2) continue;
+      var gs = L.map(function (o) { return (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); }), out = new THREE.BufferGeometry();
+      Object.keys(gs[0].attributes).forEach(function (n) { var a0 = gs[0].attributes[n], len = 0, at = 0; gs.forEach(function (g) { len += g.attributes[n].array.length; }); var arr = new a0.array.constructor(len); gs.forEach(function (g) { arr.set(g.attributes[n].array, at); at += g.attributes[n].array.length; }); out.setAttribute(n, new THREE.BufferAttribute(arr, a0.itemSize, a0.normalized)); });
+      var m = new THREE.Mesh(out, L[0].material); m.castShadow = L[0].castShadow; m.receiveShadow = L[0].receiveShadow; m.renderOrder = L[0].renderOrder; root.add(m);
+      L.forEach(function (o) { o.parent.remove(o); });
+    }
+  }
+  function makePoint(p) {
+    var grp = new THREE.Group(), R = CFG.point.r, i, a, q; grp.position.set(p.x, 0, p.y);
+    var disk = mesh(new THREE.CircleGeometry(R, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, depthWrite: false }), 0, 0.6, 0, grp);
+    for (i = 0; i < 16; i++) { a = i / 16 * Math.PI * 2; mesh(new THREE.DodecahedronGeometry(4 + (i % 3) * 1.5, 0), MAT.stoneDk, Math.cos(a) * R, 2, Math.sin(a) * R, grp, true); }
+    var flm = lam(0xdddddd, { side: THREE.DoubleSide }), top = 78;
+    function flag(x, h, z) { mesh(box(1.8, h, 1.8), MAT.wood, x, h / 2, z, grp, true); mesh(new THREE.PlaneGeometry(26, 16), flm, x + 13, h - 9, z, grp); }
+    if (p.k === 'mine') {
+      for (i = 0; i < 6; i++) { a = i * 1.05; mesh(new THREE.DodecahedronGeometry(12 + (i % 2) * 5, 0), MAT.stoneDk, Math.cos(a) * 19, 5, Math.sin(a) * 19, grp, true).rotation.set(i, i, i); }
+      for (i = 0; i < 6; i++) { a = i * 2.4; var h = i ? 34 + (i % 3) * 9 : 64, rr = i ? 9 + i * 2 : 0, c = mesh(new THREE.OctahedronGeometry(1, 0), ORE, Math.cos(a) * rr, h * 0.45, Math.sin(a) * rr, grp, true); c.scale.set(8, h * 0.6, 8); if (i) c.rotation.set(Math.sin(a) * 0.35, a, -Math.cos(a) * 0.35); }
+      flag(-50, 56, 0); top = 88;
+    } else if (p.k === 'barr') {   // 三頂帳篷＋兵器架
+      [[0, -34, 1.15], [-36, 22, 0.9], [34, 24, 0.9]].forEach(function (t) { var c = mesh(new THREE.ConeGeometry(27 * t[2], 38 * t[2], 4), MAT.plaster, t[0], 19 * t[2], t[1], grp, true); c.rotation.y = Math.PI / 4; mesh(box(9, 15, 1), MAT.dark, t[0], 7, t[1] + 14 * t[2], grp); });
+      mesh(box(34, 2, 2), MAT.wood, 0, 15, 20, grp); for (i = 0; i < 5; i++) { q = mesh(box(1.4, 32, 1.4), MAT.wood, -14 + i * 7, 16, 22, grp, true); q.rotation.x = -0.2; mesh(new THREE.ConeGeometry(2, 6, 5), MAT.metal, -14 + i * 7, 34, 18.5, grp); }
+      flag(0, 74, -34); top = 90;
+    } else if (p.k === 'siege') {
+      var ct = catapult(grp, 2); ct.scale.setScalar(1.7); ct.position.set(-8, 0, -14); for (i = 0; i < 7; i++) mesh(new THREE.DodecahedronGeometry(8, 0), MAT.stoneDk, 40 + (i % 3) * 12, i > 4 ? 17 : 6, 26 + (i % 2) * 13, grp, true); flag(-55, 60, 30); top = 104;
+    } else if (p.k === 'stable') {   // 木圍欄、草堆、兩匹馬
+      for (i = 0; i < 14; i++) { a = i / 14 * Math.PI * 2; if (i === 3 || i === 4) continue; mesh(box(3, 20, 3), MAT.wood, Math.cos(a) * 62, 10, Math.sin(a) * 62, grp, true); q = mesh(box(3, 2.4, 28), MAT.wood, Math.cos(a + 0.22) * 61, 14, Math.sin(a + 0.22) * 61, grp); q.rotation.y = -(a + 0.22); }
+      q = horse(grp, MAT.leather); q.position.set(-18, 0, -14); q.scale.setScalar(1.5); q = horse(grp, MAT.boots); q.position.set(20, 0, 20); q.rotation.y = 2.2; q.scale.setScalar(1.5);
+      mesh(new THREE.SphereGeometry(17, 9, 6, 0, 6.3, 0, 1.6), MAT.straw, 30, 0, -28, grp, true); flag(-46, 58, 30); top = 80;
+    } else if (p.k === 'pass') {   // 跨路的石拱門
+      [-52, 52].forEach(function (z) { mesh(box(30, 74, 26), MAT.stone, 0, 37, z, grp, true); for (var j = -1; j < 2; j += 2) mesh(box(8, 9, 8), MAT.stone2, j * 10, 78, z, grp, true); });
+      mesh(box(24, 16, 80), MAT.stone2, 0, 66, 0, grp, true); for (i = -2; i <= 2; i++) mesh(box(24, 7, 7), MAT.stone, 0, 78, i * 15, grp); flag(0, 112, 52); top = 124;
+    } else {   // 要塞：四角牆＋高方塔
+      HanLand.fort(grp); flag(0,154,0);top=158;
+    }
+    HanLand.point(grp,p.k);
+  var ringM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
+    var ring = mesh(new THREE.RingGeometry(R - 8, R, 48, 1, 0, 0.01).rotateX(-Math.PI / 2), ringM, 0, 1, 0, grp), lab = labelSprite(p.k === 'siege' || p.k === 'stable' ? 512 : 384, 64, 15); lab.position.set(0, top + 14, 0); grp.add(lab); mergeStatic(grp, [disk, ring]); world.add(grp);
+    return { grp: grp, disk: disk, ring: ring, ringM: ringM, flm: flm, lab: lab, top: top, prog: 999 };
+  }
+
+  // ---- 特效：投射物、火花、傷害數字、範圍招式 ----
+  var fx = new THREE.Group(); scene.add(fx);
+  var projs = [], numbers = [], rings = [];
+  // 畫面狀態（window.__game.view）：箭和半透明的狀態，給程式讀
+  var viewState = { arrowsShot: 0, arrowsFlying: 0, towers: [], bases: [], badges: 0 };
+  var arrowG = new THREE.Group();
+  var BALL = new THREE.SphereGeometry(4,8,6);
+  function spawnProj(fromX,fromY,fromH,toX,toY,cannon,big,shot){
+    if(!cannon){
+     var a=new THREE.Vector3(fromX,fromH+Valley.height(fromX,fromY),fromY),b=new THREE.Vector3(toX,Valley.height(toX,toY)+(shot?.end||12),toY);
+     viewState.arrowsShot++;projs.push(Forge.fire(a,b,big,shot));return;
+    }
+    var o=new THREE.Mesh(BALL,MAT.dark),d=Math.hypot(toX-fromX,toY-fromY);fx.add(o);
+    projs.push({cannon:true,o:o,a:new THREE.Vector3(fromX,fromH+Valley.height(fromX,fromY),fromY),b:new THREE.Vector3(toX,12+Valley.height(toX,toY),toY),t:0,dur:Math.max(.25,d/420),arc:d*.35})
+  }
+    var NSP = 500, spPos = new Float32Array(NSP * 3), spCol = new Float32Array(NSP * 3), spVel = new Float32Array(NSP * 3), spLife = new Float32Array(NSP), spIdx = 0;
+  var spGeo = new THREE.BufferGeometry(); spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3)); spGeo.setAttribute('color', new THREE.BufferAttribute(spCol, 3));
+  var sparks = new THREE.Points(spGeo, new THREE.PointsMaterial({ size: 3.2, vertexColors: true, transparent: true, depthWrite: false }));
+  sparks.frustumCulled = false; fx.add(sparks);
+  for (var si = 0; si < NSP; si++) spPos[si * 3 + 1] = -999;
+  function burst(x, h, y, n, r, g, b, spd) {
+    for (var i = 0; i < n; i++) {
+      var k = spIdx = (spIdx + 1) % NSP;
+      spPos[k * 3] = x; spPos[k * 3 + 1] = h; spPos[k * 3 + 2] = y;
+      var a = vr() * 6.28, up = vr();
+      spVel[k * 3] = Math.cos(a) * spd * (0.4 + vr()); spVel[k * 3 + 1] = up * spd * 1.2; spVel[k * 3 + 2] = Math.sin(a) * spd * (0.4 + vr());
+      spCol[k * 3] = r; spCol[k * 3 + 1] = g; spCol[k * 3 + 2] = b; spLife[k] = 0.35 + vr() * 0.3;
+    }
+  }
+  function spawnNum(x, h, y, v, mine, c) {
+    if (numbers.length > 70) { var old = numbers.shift(); fx.remove(old.s); old.s.material.dispose(); }
+    var txt = String(Math.round(v)), col = c || (mine ? '#ff6b5a' : '#ffe27a');
+    var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: numTexture(txt, col), depthTest: false, transparent: true }));
+    s.scale.set(16, 8, 1); s.position.set(x + (vr() - 0.5) * 8, h, y + (vr() - 0.5) * 8); s.renderOrder = 11;
+    fx.add(s); numbers.push({ s: s, t: 0 });
+  }
+  var ringGeo = new THREE.RingGeometry(0.82, 1, 56).rotateX(-Math.PI / 2);
+  function spawnRing(x, y, R, col, dur) {
+    var m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+    m.position.set(x, 3+Valley.height(x,y), y); fx.add(m); rings.push({ m: m, t: 0, R: R, dur: dur || 0.45 });
+  }
+  function spawnFan(x, y, face, R, fanDeg, heavy, dur) {
+    var g = new THREE.CircleGeometry(R, 20, -fanDeg / 2 * Math.PI / 180, fanDeg * Math.PI / 180).rotateX(-Math.PI / 2);
+    var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: heavy || 0xffffff, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }));
+    m.position.set(x, 8+Valley.height(x,y), y); m.rotation.y = -face; fx.add(m); rings.push({ m: m, t: 0, R: 0, dur: dur || (heavy ? 0.3 : 0.18), fan: 1 });
+  }
+
+
+  var areas = [], pend = [], SKF = Feel.FEEL.skill, CONE = new THREE.ConeGeometry(1, 1, 7).translate(0, 0.5, 0), UBOX = new THREE.BoxGeometry(1, 1, 1);
+  function glow(col, op, add) { return new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }); }
+  function part(g, geo, mat, x, y, z, sx, sy, sz, ry) { var m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.y = ry || 0; g.add(m); return m; }
+  function area(x, y, ang, ticks, build, fn) { var g = new THREE.Group(); g.position.set(x, Valley.height(x,y), y); g.rotation.y = -ang; build(g); fx.add(g); areas.push({ m: g, a: st.tick, b: st.tick + ticks, fn: fn }); }
+  function flat(R0, R1, seg, from, len) { var g = R0 > 0 ? new THREE.RingGeometry(R0, R1, seg || 48, 1, from || 0, len || Math.PI * 2) : new THREE.CircleGeometry(R1, seg || 48, from || 0, len || Math.PI * 2); g.rotateX(-Math.PI / 2); g.own = 1; return g; }
+  function soon(t, f) { pend.push({ at: st.tick + t, f: f }); }
+  function fade(m, op) { m.traverse(function (o) { if (o.material) o.material.opacity = op * (o.op || 1); }); }
+  function flicker(q, m) { m.children.forEach(function (c, i) { if (c.geometry === CONE) c.scale.y = c.h0 * (0.7 + 0.45 * Math.abs(Math.sin(q * 60 + i * 1.7))); }); }
+  function flames(g, n, R, hh, col) { for (var i = 0; i < n; i++) { var a = i * 2.4, r = R * Math.sqrt((i + 0.5) / n), h0 = hh * (0.6 + 0.4 * vr()); part(g, CONE, glow(i % 3 ? col : 0xffe060, 0.75, 1), Math.cos(a) * r, 0, Math.sin(a) * r, 9, h0, 9).h0 = h0; } }
+  function stepAreas() {
+    for (var i = areas.length - 1; i >= 0; i--) { var a = areas[i], q = (st.tick - a.a) / (a.b - a.a); if (q >= 1 || q < 0) { fx.remove(a.m); a.m.traverse(function (o) { if (o.geometry && o.geometry !== CONE && o.geometry !== UBOX) o.geometry.dispose(); if (o.material) o.material.dispose(); }); areas.splice(i, 1); } else a.fn(a.m, q); }
+    for (i = pend.length - 1; i >= 0; i--) if (st.tick >= pend[i].at) { var p = pend.splice(i, 1)[0]; if (st.tick - p.at < 20) p.f(); }
+  }
+  var SHAPE = {
+    '旋轉刀弧': function(h,S,col,x,y){Forge.spin(x,y,h.fxA,S.r,feel.get());},
+      '三圈吼波': function (h, S, col, x, y) {
+      [0, 3, 6].forEach(function (d) { area(x, y, 0, 9 + d, function (g) { part(g, flat(0.8, 1), glow(col, 0.9), 0, 6 + d * 3, 0, 1, 1, 1); }, function (m, q) { var k = Math.max(0.05, (q * (9 + d) - d) / 9); m.scale.set(S.stunR * k, 1, S.stunR * k); fade(m, 0.95 * (1 - k * 0.7)); }); });
+      area(x, y, 0, 16, function (g) { part(g, flat(0, S.stunR), glow(col, 0.3), 0, 2, 0, 1, 1, 1); }, function (m, q) { fade(m, 0.32 * (1 - q)); });
+    },
+    '直線衝痕': function (h, S, col) {
+      var c = Math.cos(h.fxA), s = Math.sin(h.fxA), L = S.dist, x0 = h.x - c * L, y0 = h.y - s * L;
+      area(x0, y0, h.fxA, 12, function (g) { part(g, UBOX, glow(col, 0.55), L / 2, 3, 0, L, 1, S.pathW * 2 * 0.5); [-1, 0, 1].forEach(function (k) { part(g, UBOX, glow(k ? col : 0xffe0b0, 0.8), L / 2, 26, k * 20, L * (k ? 0.8 : 1), 3, 4); }); for (var i = 1; i < 5; i++) [-1, 1].forEach(function (k) { part(g, UBOX, glow(0xa06a3a, 0.9), L * i / 4.5, 8, k * 14, 44, 3, 7, k * 0.7); }); }, function (m, q) { fade(m, 0.85 * (1 - q)); });
+      for (var i = 1; i < 6; i++) burst(x0 + c * L * i / 5, 8, y0 + s * L * i / 5, 22, 0.72, 0.52, 0.32, 130);
+    },
+    '地裂飛石': function (h, S, col, x, y) {
+      area(x, y, 0, 26, function (g) {
+        part(g, flat(0, S.r), glow(0x4a2c14, 0.45), 0, 1.5, 0, 1, 1, 1).op = 0.5;
+        for (var i = 0; i < 9; i++) { var a = i * 0.698 + 0.2; for (var j = 0; j < 4; j++) { var r = S.r * (0.14 + j * 0.24), b = a + (j % 2 ? 0.13 : -0.1); part(g, UBOX, glow(0xff7a20, 0.95), Math.cos(b) * r, 3, Math.sin(b) * r, S.r * 0.27, 2, 13 - j * 2.5, -(b + (j % 2 ? -0.45 : 0.45))); part(g, UBOX, glow(0x1c0f08, 1), Math.cos(b) * r, 4.2, Math.sin(b) * r, S.r * 0.27, 1, 6 - j, -(b + (j % 2 ? -0.45 : 0.45))); } }
+        for (i = 0; i < 22; i++) { a = i * 2.4; r = S.r * (0.25 + 0.7 * ((i * 7 % 22) / 22)); var k = 9 + (i % 4) * 5, o = part(g, UBOX, new THREE.MeshLambertMaterial({ color: i % 3 ? 0x8a5a30 : 0x6a6058, transparent: true }), Math.cos(a) * r, 0, Math.sin(a) * r, k, k, k, a); o.rock = 50 + (i % 5) * 22; }
+      }, function (m, q) { m.children.forEach(function (o, i) { if (o.rock) { var t = Math.min(1, q * 1.45); o.position.y = o.rock * 4 * t * (1 - t) + 3; o.rotation.x = t * (4 + i % 3); } }); fade(m, q < 0.6 ? 1 : (1 - q) * 2.5); });
+      burst(x, 8, y, 120, 0.75, 0.5, 0.25, 260); soon(18, function () { burst(x, 5, y, 90, 0.7, 0.55, 0.35, 200); spawnRing(x, y, S.r, 0xd0a070, 0.5); });
+    },
+    '三段排箭':function(h,S,col,x,y){
+      const a=h.fxA,gap=Math.round(S.gap*TPS),who=h===st.heroes[0]?'h0':'h1'
+      for(let j=0;j<S.hits;j++)soon(j*gap,()=>{
+       for(let i=-2;i<=2;i++){
+        let b=a+S.fan*Math.PI/180*i/4.45
+        spawnProj(x+Math.cos(b)*20,y+Math.sin(b)*20,38,x+Math.cos(b)*S.r,y+Math.sin(b)*S.r,false,{col,s:j===S.hits-1?3.6:2.2},{wait:.072,dur:.297,source:who,fan:true})
+       }
+      })
+    },
+      '頭上鷹眼': function (h, S, col) {
+      area(h.x, h.y, 0, 24, function (g) {
+        var e = new THREE.Group(); e.position.y = 92; g.add(e); g.eye = e;
+        part(e, new THREE.TorusGeometry(17, 2.6, 6, 28), glow(col, 1), 0, 0, 0, 1.6, 0.8, 1); part(e, new THREE.SphereGeometry(8, 12, 10), glow(0xffffff, 1), 0, 0, 0, 1, 1, 1); part(e, new THREE.SphereGeometry(4.5, 10, 8), glow(0x301800, 1), 0, 0, 5, 1, 1, 1);
+        for (var i = -2; i <= 2; i++) part(e, UBOX, glow(col, 1), i * 13, 21 - Math.abs(i) * 3, 0, 3, 12, 3).rotation.z = -i * 0.3;
+        part(g, flat(44, 52), glow(col, 0.9), 0, 3, 0, 1, 1, 1);
+        g.chev = []; for (i = 0; i < 3; i++) for (var j = -1; j <= 1; j += 2) { var cv1 = part(e, UBOX, glow(0xffffff, 1), 46 + j * 5.5, -14 + i * 13, 0, 16, 4, 4); cv1.rotation.z = -j * 0.7; cv1.y0 = i; g.chev.push(cv1); }   // 往上跑的三道箭頭＝加快
+      }, function (m, q) { m.chev.forEach(function (o) { o.position.y = -14 + ((o.y0 + q * 9) % 3) * 13; }); m.position.set(h.x, Valley.height(h.x, h.y), h.y); m.eye.quaternion.copy(camera.quaternion); m.eye.scale.setScalar(Math.min(1, q * 6)); fade(m, q < 0.7 ? 1 : (1 - q) * 3.3); });
+      burst(h.x, 40, h.y, 40, 1, 0.85, 0.2, 130);
+    },
+    '冰花地圈': function (h, S, col, x, y) {
+      area(x, y, 0, Math.round(S.zoneT * TPS), function (g) {
+        part(g, flat(0, S.zoneR), glow(col, 0.4), 0, 2, 0, 1, 1, 1).op = 0.45; part(g, flat(S.zoneR * 0.93, S.zoneR), glow(0xffffff, 0.9), 0, 3, 0, 1, 1, 1);
+        for (var i = 0; i < 6; i++) { var b = i * Math.PI / 3; part(g, UBOX, glow(0xe8f8ff, 0.9), Math.cos(b) * S.zoneR * 0.45, 4, Math.sin(b) * S.zoneR * 0.45, S.zoneR * 0.9, 2, 5, -b); [-1, 1].forEach(function (k) { part(g, UBOX, glow(0xe8f8ff, 0.9), Math.cos(b) * S.zoneR * 0.62 + Math.cos(b + k * 0.9) * 13, 4, Math.sin(b) * S.zoneR * 0.62 + Math.sin(b + k * 0.9) * 13, 28, 2, 4, -(b + k * 0.9)); }); part(g, CONE, glow(0xa0e0ff, 0.85), Math.cos(b + 0.5) * S.zoneR * 0.85, 0, Math.sin(b + 0.5) * S.zoneR * 0.85, 6, 24, 6); }
+      }, function (m, q) { m.rotation.y = q * 0.8; fade(m, q < 0.8 ? 0.9 : (1 - q) * 4.5); });
+      burst(x, 14, y, 50, 0.5, 0.8, 1, 150);
+    },
+    '空中落箭': function (h, S, col, x, y) {
+      var gap = Math.round(S.gap * TPS);
+      area(x, y, 0, S.waves * gap, function (g) { part(g, flat(S.r * 0.95, S.r), glow(col, 0.95), 0, 3, 0, 1, 1, 1); part(g, flat(0, S.r), glow(col, 0.2), 0, 2, 0, 1, 1, 1).op = 0.25; }, function (m, q) { fade(m, 0.95 * (1 - q * 0.5)); });
+      for (var w = 0; w < S.waves; w++) soon(w * gap, function () {
+        area(x, y, 0, 9, function (g) { for (var i = 0; i < 30; i++) { var a = i * 2.4 + vr(), r = S.r * Math.sqrt((i + 0.5) / 30); var o = part(g, UBOX, glow(i % 3 ? col : 0xffffff, 0.95), Math.cos(a) * r, 0, Math.sin(a) * r, 2.6, 56, 2.6); o.fall = vr() * 60; var t = part(g, CONE, glow(0xffffff, 0.95), Math.cos(a) * r, 0, Math.sin(a) * r, 5, -14, 5); t.fall = o.fall; t.tip = 1; } }, function (m, q) { m.children.forEach(function (o) { o.position.y = Math.max(0, 110 + o.fall - q * 420) + (o.tip ? 6 : 30); }); fade(m, q < 0.6 ? 1 : (1 - q) * 2.5); });
+        for (var i = 0; i < 7; i++) burst(x + (vr() - 0.5) * S.r * 1.4, 6, y + (vr() - 0.5) * S.r * 1.4, 9, 0.8, 0.5, 1, 90);
+      });
+    },
+    '圓形燒地': function (h, S, col, x, y) {
+      area(x, y, 0, Math.round(S.burnT * TPS), function (g) { part(g, flat(0, S.r), glow(0x7a1c00, 0.6), 0, 2, 0, 1, 1, 1).op = 0.6; part(g, flat(S.r * 0.92, S.r), glow(col, 0.95), 0, 3, 0, 1, 1, 1); flames(g, 26, S.r * 0.95, 46, col); }, function (m, q) { flicker(q, m); fade(m, q < 0.75 ? 0.85 : (1 - q) * 3.4); });
+      burst(x, 12, y, 80, 1, 0.55, 0.1, 220);
+    },
+    '外擴圈十字': function (h, S, col, x, y) {
+      area(x, y, 0, 14, function (g) { part(g, flat(0.8, 1), glow(col, 0.95), 0, 5, 0, 1, 1, 1); part(g, flat(0, 1), glow(col, 0.3), 0, 3, 0, 1, 1, 1).op = 0.35; }, function (m, q) { var k = S.pushR * Math.min(1, 0.15 + q * 1.5); m.scale.set(k, 1, k); fade(m, 0.95 * (1 - q)); });
+      area(x, y, 0, 24, function (g) { for (var i = 0; i < 8; i++) { var a = i * 0.785, r = i % 2 ? 40 : 85; [[16, 5], [5, 16]].forEach(function (d) { part(g, UBOX, glow(i % 2 ? 0xffffff : col, 0.95), Math.cos(a) * r, 20, Math.sin(a) * r, d[0], d[1], 5, -(Math.PI / 2 - camYaw)); }); } }, function (m, q) { m.children.forEach(function (o, i) { o.position.y = 16 + q * 60 + (i % 4) * 5; }); fade(m, q < 0.6 ? 1 : (1 - q) * 2.5); });
+    },
+    '兵身光柱': function (h, S, col, x, y) {
+      spawnRing(x, y, S.r, col, 0.7);
+      area(x, y, 0, 24, function (g) { part(g, UBOX, glow(0xd8c8a0, 1), 0, 60, 0, 3, 120, 3); part(g, UBOX, glow(col, 1), 24, 100, 0, 46, 32, 2); }, function (m, q) { m.position.set(h.x - Math.cos(h.face) * 14, 0, h.y - Math.sin(h.face) * 14); m.rotation.y = Math.PI / 2 - camYaw + Math.sin(q * 18) * 0.15; fade(m, q < 0.7 ? 1 : (1 - q) * 3.3); });
+    },
+    '推進火牆': function (h, S, col, x, y) {
+      var n = Math.round(S.wallT * TPS);
+      area(x, y, h.fxA, n + 6, function (g) { for (var r = 0; r < 3; r++) for (var i = -4; i <= 4; i++) { var h0 = (r === 1 ? 105 : 70) * (0.8 + 0.3 * vr()); part(g, CONE, glow(r === 1 ? (i % 2 ? 0xffb030 : col) : col, 0.85, r === 1), (r - 1) * 14, 0, i * S.w / 8, 12, h0, 12).h0 = h0; } }, function (m, q) { var k = Math.min(1, q * (n + 6) / n); m.position.set(x + Math.cos(h.fxA) * S.len * k, 0, y + Math.sin(h.fxA) * S.len * k); flicker(q, m); fade(m, q < 0.8 ? 0.95 : (1 - q) * 4.7); });
+      area(x, y, h.fxA, n + 14, function (g) { part(g, UBOX, glow(0x5a0c00, 0.7), S.len / 2, 2, 0, S.len, 1, S.w); [-1, 1].forEach(function (k) { part(g, UBOX, glow(col, 0.9), S.len / 2, 4, k * S.w / 2, S.len, 2, 5); }); }, function (m, q) { fade(m, 0.8 * (1 - q)); });
+    }
+  };
+  // 兵身上的狀態：浮空高度、暈的星星、減速圈、號令光柱
+  function airY(u, U) { if (!(u.airT > 0)) { if (U.airM) { U.airM = 0; burst(u.x, 3, u.y, 8, 0.8, 0.7, 0.55, 70); } return 0; } U.airM = Math.max(U.airM || 0, u.airT); var k = u.airT / (U.airM + 1); return 62 * 4 * k * (1 - k) + 6; }
+  var TG = { dizzy: new THREE.TorusGeometry(15, 1.3, 5, 24, 4.6).rotateX(-Math.PI / 2), dizzy2: new THREE.TorusGeometry(8, 1.1, 5, 18, 4.2).rotateX(-Math.PI / 2), star: new THREE.OctahedronGeometry(4.5), mStar: glow(0xfff040, 1), slow: flat(11, 16, 24), mSlow: glow(0x48b0ff, 0.9), col: new THREE.CylinderGeometry(9, 14, 74, 12, 1, true), mCol: glow(0x5090ff, 0.42, 1), foot: flat(12, 18, 24), mFoot: glow(0x80b0ff, 0.95) };
+  function tagFx(f, U, u) {
+    function on(name, want, make) { var o = U[name]; if (want && !o) { o = U[name] = new THREE.Group(); make(o); f.add(o); } if (o) o.visible = want; return o; }
+    var s = on('stars', u.stunT > 0 && u.airT <= 0 && (U.stunM = Math.max(U.stunM || 0, u.stunT)) > 6, function (g) { g.position.y = 52; g.rotation.x = 0.28; part(g, TG.dizzy, TG.mStar, 0, 0, 0, 1, 1, 1); part(g, TG.dizzy2, TG.mStar, 0, 7, 0, 1, 1, 1); for (var i = 0; i < 3; i++) part(g, TG.star, TG.mStar, Math.cos(i * 2.094) * 15, 3, Math.sin(i * 2.094) * 15, 1.5, 1.5, 1.5); });   // 頭上打轉的圈＋三顆星
+    if (!(u.stunT > 0)) U.stunM = 0; if (s && s.visible) s.rotation.y = performance.now() / 160;
+    on('slowV', u.slT > 0, function (g) { part(g, TG.slow, TG.mSlow, 0, 2.5, 0, 1, 1, 1); });
+    on('glowV', u.bT > 0, function (g) { part(g, TG.col, TG.mCol, 0, 37, 0, 1, 1, 1); part(g, TG.foot, TG.mFoot, 0, 2.5, 0, 1, 1, 1); });
+  }
+
+  var STY = {
+    '右斜劈': { o: -0.35, f: 0.55, r: 1.05 }, '左斜劈': { o: 0.35, f: 0.55, r: 1.05 }, '橫掃': { o: 0, f: 1.25, r: 1 }, '下劈': { line: 1, w: 0.35, r: 1.15 }, '回身斬': { ring: 1 }, '突刺': { line: 1, w: 0.16, r: 1.45 },
+    '點射': { line: 1, w: 0.1, r: 1 }, '雙矢': { line: 2, w: 0.1, r: 1 }, '散射': { line: 3, w: 0.1, r: 0.9 }, '拉滿': { line: 1, w: 0.26, r: 1.15 }, '回身射': { ring: 1, line: 1, w: 0.1, r: 1 }, '貫射': { line: 1, w: 0.07, r: 1.45 },
+    '左揮扇': { o: 0.35, f: 0.6, r: 1 }, '右揮扇': { o: -0.35, f: 0.6, r: 1 }, '橫揮': { o: 0, f: 1.2, r: 1 }, '點符': { dot: 1 }, '旋身': { ring: 1 }, '氣勁': { line: 1, w: 0.3, r: 1.3 }
+  };
+  
+  function swingSnd(hz) { return hz < 600 ? '大揮' : '快揮'; }
+
+  var SWR = { meng: [100, 140], gong: [230, 40], jun: [180, 100] };
+  var ARW = { '點射': { n: 1, s: 2 }, '雙矢': { n: 2, s: 2 }, '散射': { n: 3, s: 2 }, '拉滿': { n: 1, s: 6, l: 1.3 }, '回身射': { n: 1, s: 3.5 }, '貫射': { n: 1, s: 3, l: 1.7 } };
+  function flatFx(geo, x, y, face, col, op, dur, hgt) { var m = new THREE.Mesh(geo, glow(col, op)); m.position.set(x, hgt || 8, y); m.rotation.y = -face; fx.add(m); rings.push({ m: m, t: 0, R: 0, dur: dur, fan: 1, o: op }); }
+  function swArc(x, y, face, R, deg, col, dur) {   // 淡扇形＋外圈亮弧
+    var a = deg * Math.PI / 180; flatFx(new THREE.CircleGeometry(R, 28, -a / 2, a).rotateX(-Math.PI / 2), x, y, face, col, 0.5, dur);
+    flatFx(new THREE.RingGeometry(R * 0.8, R, 40, 1, -a / 2, a).rotateX(-Math.PI / 2), x, y, face, col, 0.95, dur, 9);
+  }
+  function swLine(x, y, face, L, W, col, dur) { flatFx(new THREE.PlaneGeometry(L, W).rotateX(-Math.PI / 2).translate(L / 2, 0, 0), x, y, face, col, 0.8, dur); }
+  function fxReach(h) { return CFG.heroes[h.hk].atk.radius * 1.1; }   // 普攻特效最遠畫到實際打得到的 1.1 倍
+
+  var popInfo = null;
+  function formPop(h, mine) {
+    if (!mine) return;
+    var S = CFG.heroes[h.hk].heavy[h.form];
+    popInfo = { flip: h.hk==='gong' && h.form===4, txt: S.name + (h.enh ? '・強化' : ''), col: CFG.formColor[h.enh ? 6 : h.form], t0: performance.now() };
+  }
+  function scrPos(f, up, cmd) {
+    var v = f.position.clone(); v.y += up * (cmd ? 2.6 : 1); v.project(camera);
+    if (v.z > 1) return null; var rc = cv.getBoundingClientRect();
+    return [rc.left + (v.x + 1) / 2 * rc.width, rc.top + (1 - v.y) / 2 * rc.height];
+  }
+  var chainHtml = '';
+  function updChain(h, cmd) {
+    var el = $('chain'), pe = $('formPop'), f = figs['h' + ME], P = f && f.visible && !h.dead && $('pick').style.display !== 'flex' ? scrPos(f, 62, cmd) : null;
+    if (popInfo && performance.now() - popInfo.t0 < 600 && P && scrPos(f, 80, cmd)) {
+      var q = (performance.now() - popInfo.t0) / 600, PP = scrPos(f, 80, cmd);
+      pe.style.display = 'block'; pe.textContent = popInfo.txt; pe.style.color = popInfo.col; pe.style.left = (PP[0] + (popInfo.flip ? 148 : 0)) + 'px'; pe.style.top = (PP[1] - 30 * q) + 'px'; pe.style.opacity = q < 0.75 ? 1 : (1 - q) * 4;
+      viewState.formPop = popInfo.txt;
+    } else { pe.style.display = 'none'; if (popInfo && performance.now() - popInfo.t0 >= 600) popInfo = null; viewState.formPop = null; }
+    if (!P) { el.style.display = 'none'; viewState.chain = null; return; }
+    var HC = CFG.heroes[h.hk], N = C.chainMax(h), brk = Math.round(CFG.combo.breakT * TPS), dtk = st.tick - h.chainT, live = dtk <= brk ? Math.min(h.chain, N) : 0;
+    var F = C.heavyForm(st, h), nm = HC.heavy[F.f].name + (F.enh ? '・強化' : ''), buf = !!eBufT && st.tick <= eBufT;
+    var html = '';
+    for (var k = 1; k <= N; k++) { var sg = HC.swings[k - 1]; html += '<div class="c" style="' + (k <= live ? 'background:' + sg.color + ';border-color:' + sg.color : '') + '"></div>'; }
+    html += '<div class="e' + (buf ? ' buf' : '') + '" style="border-color:' + CFG.formColor[F.enh ? 6 : F.f] + '">' + (ctl === 'A' ? '空白鍵' : 'E') + ' → ' + nm + '</div>';
+    if (html !== chainHtml) { el.innerHTML = html; chainHtml = html; }
+    var op = live > 0 ? 1 - 0.65 * Math.min(1, dtk / brk) : 0.75;
+    el.style.display = 'flex'; el.style.left = (P[0] + 28) + 'px'; el.style.top = (P[1] - 26) + 'px'; el.style.opacity = op;
+    viewState.chain = { n: N, live: live, e: nm, buf: buf, op: Math.round(op * 100) / 100 };
+  }
+  // 招式演出在 招式.js；六招也走 Sequence，這裡只報招名
+  function skillFx(h) {
+    var S = CFG.heroes[h.hk].sk[h.fxK], K = SKF[h.hk] && SKF[h.hk][h.fxK], id = h.hk + h.fxK; if (!S || !K) return;
+
+    if (!live) return; if (h === st.heroes[ME]) Pass.callout(S.name);
+  }
+
+  // ---- 打擊感：core 每次命中送一筆事件進來，這裡只改畫面，不碰 st ----
+  var evq = [], afterView = [], later = [], live = false, feelSet = { sound: true, shake: true, flash: true, enabled: true };
+  try { feelSet = Object.assign(feelSet, JSON.parse(localStorage.getItem('rts_big_v46_feel') || '{}')); } catch (e) {}
+  var ARMOR = { heavy: 1, shield: 1, camp: 1, camplord: 1, aguard: 1, avan: 1, meng: 1 }, SHOOT = { arc: 1, bolt: 1, xbow: 1, campbow: 1, siege: 1 };
+  Forge.tune(Feel.FEEL);var feel = Feel.create({ THREE: THREE, scene: scene,
+    onPose: function (id, s) {
+      var f = figs[id]; if (!f || !s) return; var U = f.userData, w = s.swing; if(U.rig){Army.pose(U,s); Forge.pose(U,w);return;}
+      if (w) { var up = w.phase === '準備' ? w.k : w.phase === '揮下' ? 1 - w.k : 0, dn = w.phase === '揮下' ? w.k : w.phase === '收招' ? 1 - w.k : 0; if (U.arm) U.arm.rotation.z = 0.5 - dn * 1.5; else { U.armR.rotation.z = 0.6 + up * 1.9 + dn * 0.5; U.wpn.rotation.z = -0.6 + up * 0.7 - dn * 0.5; } }
+      if (s.flail || s.stagger || s.dying) { U.armL.rotation.z = 1.7; U.armR.rotation.z = 1.9; }
+    },
+    onContact: function (ev) { Clash.hit(ev,feel.get(),figs); var d = ev.data || (ev.hit && ev.hit.data); if (d && d.amt) spawnNum(d.x, d.h+Valley.height(d.x,d.y), d.y, d.amt, d.mine, d.col); },
+    onGone: function (id) { var f = figs[id]; if (f) { if (f.userData.deco || !unitAlive(id)) { fx.remove(f); delete figs[id]; } } }
+  });
+  window.__feel = feel; Pass.initAudio(feel,feelSet);
+  feel.set(feelSet); musicTick();
+  function unitAlive(id) { return st.units.some(function (u) { return u.id === +id; }); }
+  function keyOfId(id) { var i; for (i = 0; i < 2; i++) { if (st.heroes[i].id === id) return 'h' + i; if (st.bases[i].id === id) return 'b' + i; } for (i = 0; i < st.towers.length; i++) if (st.towers[i].id === id) return 't' + i; return String(id); }
+  C.onEvent(function (e) { if (live) evq.push(e); });
+  function flushFeel(retry) {   // 同一個人同一拍打到的算一下
+    var by = {}, cx = camTgt.x, cy = camTgt.z;
+    (retry ? afterView.splice(0) : evq).forEach(function (e) {
+      var to = keyOfId(e.to), bld = to[0] === 't' || to[0] === 'b';
+      if (Math.abs(e.x - cx) > 900 || Math.abs(e.y - cy) > 900 || (!bld && !figs[to]?.visible)) {
+        // 切回背後鏡頭時視野可能慢一格。最多重查兩幀，仍需通過距離與迷霧檢查。
+        var me = st.heroes[ME];
+        if (!e.rechecked && e.by === me.id && (me.hk==='gong' && (e.sk==='q'||e.sk==='e'||e.sk==='h'&&me.form===4&&!me.enh) || me.hk==='jun' && (e.sk==='q'||e.sk==='r'))) afterView.push({...e,rechecked:!!retry});
+        return;
+      }
+      var a = keyOfId(e.by), H = a[0] === 'h' ? st.heroes[+a[1]] : null, sk = e.sk;
+      var lv = sk === 'h' ? '必殺' : e.nx ? (sk === 'q' && H && H.hk === 'jun' ? '普通' : '重擊') : sk === 'r' ? '必殺' : sk || e.hv || /skill|spear|volley|siege|ele|衝|齊|技/.test(String(e.how)) || a[0] === 't' || a[0] === 'b' ? '重擊' : '普通', au = figs[a] && figs[a].userData;
+      var dx = e.x - e.bx, dy = e.y - e.by2, L = Math.hypot(dx, dy) || 1, k = a + (H ? '@' + e.tick : '') + lv + (sk || '') + (e.nx ? 'n' : ''), g = by[k] || (by[k] = { a: a, lv: lv, dir: [dx / L, dy / L], L: L, from: e, nx: e.nx, sk: sk, shoot: !sk && (a[0] === 't' || a[0] === 'b' || (au && SHOOT[au.real]) || (H && H.hk === 'gong')), hits: [] });
+      if (Math.hypot(e.x - st.heroes[ME].x, e.y - st.heroes[ME].y) < 700) GameSound.fight();
+      var T = bld ? (to[0] === 't' ? st.towers[+to[1]] || st.towers[+to.slice(1)] : st.bases[+to[1]]) : null; if (to[0] === 't') T = st.towers[+to.slice(1)];
+      var O = bld ? T : to[0] === 'h' ? st.heroes[+to[1]] : st.units.filter(function (u) { return u.id === e.to; })[0], fr = O && !e.dead ? Math.max(0, O.hp / O.maxhp) : 0;
+      if (e.dead && figs[to]) figs[to].userData.hold = 2;   // 等命中畫面演完再收屍
+      g.hits.push({ shoot: g.shoot, target: to, pos: [e.x - dx / L * (bld ? 26 : 8), bld ? 34 : Valley.height(e.x,e.y)+16, e.y - dy / L * (bld ? 26 : 8)], dir: [dx / L, dy / L], material: bld ? '木石' : ARMOR[to[0] === 'h' ? O && O.hk : e.kind] ? '盔甲' : e.kind === 'siege' ? '木石' : '肉', lethal: !!e.dead, hp: fr, data: { kind:e.kind, movable: !bld && e.kind!=='siege' && e.kind!=='ele' && !C.isCamp(e) && !C.isAlly(e), x: e.x, y: e.y, h: bld ? 95 : to[0] === 'h' ? 62 : 34, amt: e.amt, mine: e.side === ME, col: null } });
+    });
+    if (!retry) evq = [];
+    if (!retry) st.heroes.forEach(function (h, i) { var f = figs['h' + i]; if (!f) return; var U = f.userData, s = h.swing > 0; if (s && !U.swP && !h.dead && f.visible && !Object.keys(by).some(function (k) { return by[k].a === 'h' + i; })) by['h' + i + 'x'] = { a: 'h' + i, lv: h.hv?'重擊':'普通', dir: [Math.cos(h.face), Math.sin(h.face)], hits: [] }; U.swP = s; });
+    Object.keys(by).forEach(function (k) {
+      var g = by[k], dl = g.shoot ? Math.min(0.8, g.L / 520) : 0;
+      var GH = g.a[0] === 'h' ? st.heroes[+g.a[1]] : null, eagle = GH && GH.hk === 'gong' && GH.bSpdT > 0;
+      // 武將出手交給 招式.js：命中掛到那一招上，同一擊只演一次、只響一次；掛不上的（火牆後段、燒地）直接算命中
+      if (GH && g.from && Sequence.hits({ tk: g.from.tick, s: +g.a[1], c: g.sk === 'h' ? 'hv' : g.sk ? 'sk' : 'atk', k: g.sk }, g.hits)) {}
+      else if (GH) g.hits.forEach(function (h, index) { h._multi = index; h.level = g.lv; h.attacker = g.a; h.solo = 1; later.push({ t: 0.02, h: h }); });
+      else if(g.nx)g.hits.forEach(function(h,index){h._multi=index;h.level=g.lv;h.attacker=g.a;later.push({t:(GH?.hk==='gong'&&g.sk==='q') ? .28 : .02,h:h})});   // 分段招式的後幾下：馬上算，不再揮一次
+      else if (figs[g.a] && figs[g.a].visible) { 
+        const shoot=GH&&GH.hk==='gong'&&!g.sk, siege=figs[g.a].userData.real==='siege'
+        if(!siege&&(shoot||g.shoot)&&projs.length<65){
+         const L=Feel.FEEL.level[g.lv],f=figs[g.a].position,src=GH||{x:f.x,y:f.z}
+         const targets=g.hits.length?g.hits:[{pos:[src.x+g.dir[0]*GH.rad,12,src.y+g.dir[1]*GH.rad]}]
+         dl=Math.max(.115,Math.min(.58,(g.L||GH?.rad||120)/(shoot?860:670)))
+         for(let hit of targets.slice(0,8)){
+          const b=hit.pos,tc=hit.target
+          spawnProj(src.x,src.y,shoot?36:20,b[0],b[2],false,eagle&&{col:SKF.gong.w.col,s:2.6},{wait:L.windup+L.swing,dur:dl,source:g.a,target:tc,end:tc?b[1]-Valley.height(b[0],b[2]):9,heavy:g.lv!=='普通'})
+         }
+        } else if(g.shoot&&siege&&projs.length<60)spawnProj(g.from.bx,g.from.by2,22,g.from.x,g.from.y,true)
+        
+  feel.strike({ attacker: g.a, level: g.lv, dir: g.dir, delay: dl }, g.hits); }
+      else g.hits.forEach(function (h) { h.level = g.lv; later.push({ t: Math.max(0.25, dl), h: h }); });
+    });
+  }
+
+  // ---- 實體對應 ----
+  var figs = {}, dying = [], towerV = [], baseV = [], pointV = [], heroLab = [];
+  // ---- 警示：我方塔、主堡、據點被打，或據點換人 ----  只讀畫面看得到的東西，不改 st
+  var warn = {}, wPrev = {}, wFlash = -9999;
+  function warnList() { var L = []; for (var k in warn) if (warn[k].until > st.tick) L.push(warn[k]); return L.sort(function (a, b) { return b.red - a.red; }); }
+  function note(k, name, o, red, secs) { var w = warn[k] || (warn[k] = { ring: 0, big: -9999 }); w.name = name; w.x = o.x; w.y = o.y; w.red = red; w.until = st.tick + secs * TPS; if (live) GameSound.notice(k, name); }
+  function scanWarn(V, now) {
+    Ele.notes(V, note);
+    var gar = {};
+    V.units.forEach(function (u) { if (u.gar >= 0 && u.side === ME) gar[u.gar] = (gar[u.gar] || 0) + u.hp; });
+    V.towers.forEach(function (t, i) {
+      if (t.side !== ME) return; var k = 't' + i, p = wPrev[k]; wPrev[k] = t.hp;
+      if (p !== undefined && t.hp < p) note(k, (t.tier === 'base' ? '主堡' + (t.y < MH / 2 ? '上' : '下') + '塔' : LN[t.lane] + (t.tier === 'outer' ? '外塔' : '內塔')) + (t.hp > 0 ? ' 被打！' : ' 倒了！'), t, 1, 6);
+    });
+    var B = V.bases[ME], pb = wPrev.b; wPrev.b = B.hp;   // 30 分後主堡會自己掉血，所以要旁邊有敵人才算被打
+    if (pb !== undefined && B.hp < pb && V.units.concat(V.heroes).some(function (u) { return u && u.side === 1 - ME && !u.dead && Math.hypot(u.x - B.x, u.y - B.y) < 520; })) note('b', '主堡 被打！', B, 1, 6);
+    V.points.forEach(function (p, i) {
+      var k = 'p' + i, q = wPrev[k], n = (p.lane >= 0 ? LN[p.lane] : '') + PN[p.k] + (p.k === 'mine' || p.k === 'barr' ? (p.x < MW / 2 ? '（左）' : '（右）') : ''), g = gar[i] || 0, sg = ME ? -1 : 1;
+      wPrev[k] = { o: p.owner, p: p.prog, g: g, gap: p.gap }; if (!q) return;
+      var nt = CFG.point.notice * TPS;
+      if (p.gap > 0 && !q.gap) { note(k, n + ' ' + mmss(CFG.point.hold * TPS) + ' 到期，變回中立', p, 0, 8); return; }
+      if (p.gap <= nt && p.gap > 0 && q.gap > nt) { note(k, n + '守將 ' + CFG.point.notice + ' 秒後回來', p, 0, 8); return; }
+      if (!p.gap && q.gap > 0) { note(k, n + '守將回來了', p, 0, 6); return; }
+      if (p.owner !== q.o) {
+        if (p.owner === ME) { note(k, n + ' 我方佔下', p, 0, 6); if (p.k === 'mine' && !warn.tip) note('tip', '可以回線上跟兵線推塔了；其他據點強很多，補滿親衛再去', p, 0, 12); } else if (q.o === ME) note(k, n + ' 被搶走！', p, 1, 10); else if (p.owner >= 0) note(k, n + ' 敵方佔下！', p, 1, 10); else note(k, n + ' 敵方失守', p, 0, 6);
+      } else if (p.owner === ME && ((p.prog - q.p) * sg < 0 || g < q.g)) note(k, n + ' 被打！', p, 1, 6);
+    });
+    if (now - wFlash > 5000 && warnList().some(function (w) { return w.red; })) { wFlash = now; for (var wk in warn) if (warn[wk].red) warn[wk].big = now; }   // 每 5 秒大閃一次，幾處同時被打就一起閃
+    warnList().forEach(function (w) {
+      if (now > w.ring) { w.ring = now + 700; spawnRing(w.x, w.y, !st.heroes[ME].dead && !FORCE_CMD ? 130 : 280, w.red ? 0xff1010 : 0x4090ff, 0.65); }
+    });
+    $('hurt').style.opacity = Math.max(0, 1 - (now - wFlash) / 1400).toFixed(2);
+  }
+  // 守軍幾名／最多幾名。看不到的據點，left 是最後看到的
+  function gNum(p) { return (p.left - p.lord) + '/' + CFG.point.guards[p.k]; }
+  function gTxt(p) { return '守軍 ' + gNum(p) + (p.lord ? '＋守將' : '') + (p.owner < 0 && p.left > 0 && CFG.point.weak[p.k] ? '（弱）' : ''); }
+  function mmss(k) { var s = Math.ceil(k / TPS); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function pTxt(p) {   // 據點名牌：誰的、守軍、倒數
+    if (p.gap > 0) return PN[p.k] + '・空檔 ' + mmss(p.gap) + ' 後守將回來';
+    return PN[p.k] + '・' + (p.owner >= 0 ? (p.owner ? '敵方 ' : '我方 ') + gTxt(p) : p.left > 0 ? gTxt(p) : '沒人佔') + (p.lim > 0 ? '・剩 ' + mmss(p.lim) : '');
+  }
+  function lordLabel(f, U, u, cmd) {   // 守將頭上的名牌和血條
+    if (!U.lab) { U.lab = labelSprite(256, 64, 11); f.add(U.lab); }
+    var s = (cmd ? 46 : 15) / f.scale.x; U.lab.scale.set(s * 4, s, 1); U.lab.position.y = cmd ? 74 : 72; U.lab.visible = true; drawLabel(U.lab, '守將', u.hp / u.maxhp, '#ffe08a');
+  }
+  function drawWarn(sx, sy) {   // 小地圖：一直閃的紅圈，每 5 秒一個往外擴的大紅圈
+    var now = performance.now(), on = now % 600 < 360;
+    warnList().forEach(function (w) {
+      var x = w.x * sx, y = w.y * sy, a = (now - w.big) / 900; mg.strokeStyle = w.red ? '#ff1010' : '#60b0ff';
+      if (on) { mg.fillStyle = w.red ? 'rgba(255,0,0,.55)' : 'rgba(60,140,255,.45)'; mg.lineWidth = 3; mg.beginPath(); mg.arc(x, y, 13, 0, 7); mg.fill(); mg.stroke(); }
+      if (a >= 0 && a < 1) { mg.globalAlpha = 1 - a; mg.lineWidth = 5; mg.beginPath(); mg.arc(x, y, 12 + a * 45, 0, 7); mg.stroke(); mg.globalAlpha = 1; }
+    });
+  }
+  function resetScene() {
+    warn = {}; wPrev = {}; wFlash = -9999; GameSound.newGame();
+    while (world.children.length) world.remove(world.children[0]);
+    if (feel.clear) feel.clear(); else if (feel.reset) feel.reset(); else if (feel.unbind) { for (var fk in figs) feel.unbind(fk); st.towers.forEach(function (t, i) { feel.unbind('t' + i); }); feel.unbind('b0'); feel.unbind('b1'); }
+    for (var k in figs) fx.remove(figs[k]);
+    dying.forEach(function (f) { fx.remove(f); }); dying = []; figs = {};
+    projs.forEach(function(p){if(p.cannon)fx.remove(p.o)}); projs = [];
+    numbers.forEach(function (n) { fx.remove(n.s); }); numbers = [];
+    rings.forEach(function (r) { fx.remove(r.m); }); rings = []; areas.forEach(function (a) { fx.remove(a.m); }); areas = []; pend = [];
+    vrs = 12345; Sequence.reset(scene, feel);
+    buildGround();
+    st.bases.forEach(function (b) {   // 主堡溫泉範圍（金圈＋淡藍水面）
+      var fr = new THREE.Mesh(new THREE.RingGeometry(CFG.fountain.r - 10, CFG.fountain.r, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd860, transparent: true, opacity: 0.6, depthWrite: false })); fr.position.set(b.x, 1.5, b.y); world.add(fr);
+      var fd = new THREE.Mesh(new THREE.CircleGeometry(CFG.fountain.r, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x60d0ff, transparent: true, opacity: 0.13, depthWrite: false })); fd.position.set(b.x, 1.2, b.y); world.add(fd);
+    });
+    towerV = st.towers.map(makeTower);
+    baseV = st.bases.map(makeBase);
+    pointV = st.points.map(makePoint);
+    Ele.scene(world);
+    fogFresh = true; evq = []; afterView = []; later = [];
+    towerV.forEach(function (v, i) { feel.bind('t' + i, { root: v.grp, body: v.up, building: true, big: true, material: '木石', height: 90, width: 56, ruin: v.ruin, parts: v.parts, cracks: v.cracks }); });
+    baseV.forEach(function (v, i) { feel.bind('b' + i, { root: v.wrap, body: v.grp, building: true, big: true, material: '木石', height: 100, width: 170 }); v.grp.traverse(function (o) { if (o.isMesh && o.material.userData.fade && v.fades.indexOf(o.material) < 0) v.fades.push(o.material); }); });   // feel.bind 會再複製一次材質，要在它之後收集才淡化得到
+    heroLab.forEach(function (l) { fx.remove(l); l.material.map.dispose(); l.material.dispose(); }); heroLab = st.heroes.map(function (h) { var l = labelSprite(256, 64, 11); fx.add(l); return l; });
+  }
+  function figFor(id, kind, side) {
+    var f = figs[id];
+    if (!f) { f = figs[id] = makeFig(kind, side); lazy(f); lazy(f.userData.body); fx.add(f); f.userData.seen = 1; f.userData.hitView=feel.bind(String(id), { root: f, body: f.userData.body, trail:false, material: ARMOR[kind] ? '盔甲' : kind === 'siege' ? '木石' : '肉', height: kind === 'ele' ? 60 : kind === 'camplord' ? 46 : 28, reach: kind === 'ele' ? 70 : 30 }); }
+    return f;
+  }
+  function lazy(o) { o.updateMatrixWorld = function (force) { if (this.visible) THREE.Object3D.prototype.updateMatrixWorld.call(this, force); }; }
+  function killFig(id) {
+    var f = figs[id]; delete figs[id]; if (!f) return;
+    var mats = [];
+    f.traverse(function (o) { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; mats.push(o.material); o.castShadow = false; } });
+    if (f.userData.badge) f.userData.badge.visible = false; if (f.userData.lab) f.userData.lab.visible = false;
+    f.userData.dying = 0; f.userData.dmats = mats; dying.push(f);
+  }
+
+  function lerpPos(o) {
+    var p = prevPos[o.id]; if (!p) return [o.x, o.y];
+    return [p[0] + (o.x - p[0]) * alpha, p[1] + (o.y - p[1]) * alpha];
+  }
+
+  // 測試用網址參數 &cmd：畫面固定用指揮官俯瞰（只影響畫面，不改規則），觀戰時電腦把我方切到英雄模式也照樣拍得到全圖
+  var FORCE_CMD = /[?&]cmd(&|$)/.test(location.search);
+  var camPos = new THREE.Vector3(MW / 2, MW * 0.8, MH * 1.5), camTgt = new THREE.Vector3(MW / 2, 0, MH / 2), lastFrame = 0;
+  var sqFx = [0, 0, 0];
+  function squadFx() {   // 親衛放招：盾圈、衝陣線、齊射圈、拆牆圈
+    st.sides[ME].squads.forEach(function (q, i) { if (!q) return; if (q.fx === sqFx[i]) return; sqFx[i] = q.fx; if (st.tick - q.fx > 5 || !q.fx) return; var h = st.heroes[ME], K = CFG.squad.skill[q.k];
+      if(live){feel.play('令'+q.k);Pass.callout(SQN[q.k]+' ‧ '+K.name)}
+      if (q.k === 'shield') spawnRing(h.x, h.y, K.r, 0x80c0ff, 1.2); else if (q.k === 'sapper') spawnRing(h.x, h.y, K.r, 0xffb050, 0.9);
+      else if (q.k === 'spear') for (var j = 1; j < 5; j++) spawnRing(q.fxX + Math.cos(q.fxA) * K.dist * j / 4, q.fxY + Math.sin(q.fxA) * K.dist * j / 4, 45, 0xffffff, 0.5);
+      else { spawnRing(q.fxX, q.fxY, K.r, 0xffe060, 0.8); for (j = 0; j < 8; j++) spawnProj(h.x, h.y, 24, q.fxX + (vr() - 0.5) * K.r * 1.5, q.fxY + (vr() - 0.5) * K.r * 1.5, false); } });
+  }
+  function render(now) {
+    var dt = Math.max(0, Math.min(0.1, (now - lastFrame) / 1000 || 0.016)); lastFrame = now;
+    var W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== Math.floor(W * renderer.getPixelRatio()) || cv.height !== Math.floor(H * renderer.getPixelRatio())) { renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); }
+    var me = st.heroes[ME], V = vw();
+    updFog(now); scanWarn(V, now); stepAreas();
+
+    // 指揮官俯瞰時人偶放大 2.2 倍（英雄 1.5 倍），遠看仍分得出兵種；英雄模式用原尺寸
+    var cmdView = !window.__camOverride && !(!me.dead && !FORCE_CMD), figS = cmdView ? 2.6 : 1;   // 俯瞰時放大並顯示兵種徽章
+    // 單位
+    var alive = {}, inFog = {}, nBadge = 0;
+    st.units.forEach(function (u) { inFog[u.id] = 1; });   // 還活著；下面沒畫到的就是在迷霧裡
+    V.units.forEach(function (u) {
+      if (!cmdView && !window.__camOverride && Math.abs(u.x - camTgt.x) + Math.abs(u.y - camTgt.z) > 1900) return;   // 太遠的不畫
+      alive[u.id] = 1;
+      var f = figFor(u.id, u.kind, u.side < 2 && (u.ex || u.rf) ? u.side + 3 : u.side), U = f.userData, p = lerpPos(u);
+      if (!f.visible) { f.visible = true; U.seen = 1; f.position.set(p[0], 0, p[1]); }   // 剛走出迷霧
+      var ox = f.position.x, oz = f.position.z, mv = Math.hypot(p[0] - ox, p[1] - oz);
+      if (Six.unit(String(u.id),p) || !feel.frozen(String(u.id))) f.position.set(p[0], Valley.height(...p)+airY(u,U), p[1]); tagFx(f, U, u); f.scale.setScalar(u.kind === 'ele' && cmdView ? 1.8 : u.kind === 'camplord' ? figS * (cmdView ? 1.25 : LORD) : figS); if (u.kind === 'camplord') lordLabel(f, U, u, cmdView); if (U.mark) U.mark.visible = u.gd && u.side === ME && u.gar < 0 && u.q === st.sides[ME].cur;
+      if (f.userData.badge) { f.userData.badge.visible = cmdView; if (f.userData.badge.visible && f.userData.badge.parent === f && f.parent) nBadge++; }   // 只計真的可見且在場景裡的徽章
+      var face = U.face;
+      if (u.atkT > 0 && u.fx !== undefined) face = Math.atan2(u.fy - u.y, u.fx - u.x);
+      else if (mv > 0.05 && U.seen > 1) face = Math.atan2(p[1] - oz, p[0] - ox);
+      var dfa = Math.atan2(Math.sin(face - U.face), Math.cos(face - U.face)); U.face += dfa * Math.min(1, dt * 12);
+      f.rotation.y = -U.face;
+      var atkStart = u.atkT > 0 && !U.atkPrev; U.atkPrev = u.atkT > 0;
+      U.hp = u.hp; U.seen = 2;
+      if (!feel.frozen(String(u.id))) { animFig(f, dt, mv > 0.05 && !(u.stunT > 0 || u.airT > 0), atkStart && !live); if (u.airT > 0 && U.armL) { U.armL.rotation.z = 2.2; if (U.armR) U.armR.rotation.z = 2.4; } }
+    });
+    for (var id in figs) if (!alive[id] && +id > 4) { if (inFog[id]) { figs[id].visible = false; figs[id].userData.hp = -1; continue; } if (feel.busy(String(id)) || (figs[id].userData.hold > 0 && (figs[id].userData.hold -= dt) > 0)) continue; if (!figs[id].visible) { fx.remove(figs[id]); delete figs[id]; continue; } if (feel.unbind) feel.unbind(String(id)); killFig(id); }
+    // 英雄
+    st.heroes.forEach(function (h, i) {
+      var key = 'h' + i, f = figs[key];
+      if (!f) { f = figs[key] = makeFig('hero', h.side, h.hk); fx.add(f); f.userData.hitView=feel.bind(key, { root: f, body: f.userData.body, trail:false, material: ARMOR[h.hk] ? '盔甲' : '肉', height: 50, reach: 45 }); }
+      var U = f.userData, lab = heroLab[i];
+      if (h.dead) U.wasDead = 1; else if (U.wasDead) { U.wasDead = 0; feel.reset(key); }   // 復活：清掉倒下的姿勢
+      f.visible = lab.visible = !h.dead && !!V.heroes[i]; if (h.dead && feel.busy(key)) { f.visible = true; return; }
+      if (!f.visible) { U.hp = 0; U.fxPrev = h.fxT; U.atkPrev = h.swing > 0; U.chT = h.chainT; return; }   // 陣亡、或在迷霧裡：人、血條、特效、飄字都不畫
+      var p = lerpPos(h), ox = f.position.x, oz = f.position.z, mv = Math.hypot(p[0] - ox, p[1] - oz);
+      Sequence.visual(key, p); mv = Math.hypot(p[0]-ox,p[1]-oz); f.position.set(p[0], Valley.height(...p), p[1]); f.scale.setScalar(cmdView ? 2.6 : 1);   // 俯瞰時將領放大，身高約小兵 2 倍
+      if (f.userData.deco) { f.userData.deco.visible = cmdView; f.userData.deco.rotation.y = U.face; }   // 背旗不跟著轉身，永遠正面朝鏡頭
+      var face = U.face;
+      if (h.swing > 0 || h.fxT > 0) face = h.face; else if (mv > 0.05) face = Math.atan2(p[1] - oz, p[0] - ox);
+      var dfa = Math.atan2(Math.sin(face - U.face), Math.cos(face - U.face)); U.face += dfa * Math.min(1, dt * 14);
+      if (i === ME && thirdP()) U.face = camYaw;   // 背後視角：每一格都朝鏡頭前方，不進 core
+      f.rotation.y = -U.face;
+      var atkStart = h.swing > 0 && !U.atkPrev; U.atkPrev = h.swing > 0;
+      var fxStart = h.fxT > (U.fxPrev || 0); U.fxPrev = h.fxT; U.chT = h.chainT;
+      if (fxStart && h.fxK !== 'h') skillFx(h);
+      if (Sequence.pop(i)) formPop(h, i === ME);
+      
+      U.hp = h.hp;
+      U.stride=mv; animFig(f, dt, mv > 0.05, atkStart && !live);
+      Sequence.pose(f, i, i===ME && mouse.down);
+      lab.position.set(p[0], cmdView ? 300 : 74+Valley.height(...p), p[1]);
+      if (i===ME && U.rig?.flipActive && !cmdView) lab.position.addScaledVector(new THREE.Vector3(-Math.sin(camYaw),0,Math.cos(camYaw)),38); lab.scale.set((cmdView ? 26 : 11) * 4, cmdView ? 26 : 11, 1);
+      drawLabel(lab, (h.side ? '敵・' : '我・') + CFG.heroes[h.hk].name + ' Lv' + h.lv, h.hp / h.maxhp, h.side ? '#ffb0a5' : '#b5d0ff');
+    });
+    updChain(st.heroes[ME], cmdView);
+    viewState.badges = nBadge; viewState.cmdView = cmdView;
+    // 倒下淡出
+    for (var di = dying.length - 1; di >= 0; di--) {
+      var d = dying[di], DU = d.userData; DU.dying += dt;
+      if (!DU.leave) DU.body.rotation.z = Math.min(1, DU.dying / 0.35) * 1.45;
+      if (DU.dying > 0.5) DU.dmats.forEach(function (m) { m.opacity = Math.max(0, 1 - (DU.dying - 0.5) / 0.9); });
+      if (DU.dying > 1.4) { fx.remove(d); dying.splice(di, 1); }
+    }
+    // 塔與主堡
+    V.towers.forEach(function (t, i) {   // 看不到的敵塔用上次看到的血
+      var v = towerV[i], T0 = st.towers[i], dead = t.hp <= 0;
+      if (!feel.busy('t' + i)) { v.up.visible = !dead; v.ruin.visible = dead; } v.lab.visible = !dead;
+      if (!dead) {
+        var open = C.towerOpen(V, t);
+        drawLabel(v.lab, open ? '' : '', t.hp / t.maxhp);
+        v.lab.material.opacity = open ? 1 : 0.45;
+        v.flag.rotation.y = -Math.PI/2+Math.sin(now / 400 + i) * 0.25;
+      }
+      viewState.towers[i] = { side: t.side, lane: t.lane, tier: t.tier, dead: dead, open: !dead && C.towerOpen(V, t), labelOpacity: dead ? 0 : v.lab.material.opacity };
+      var tv = sees(t), was = v.seen; v.seen = tv;   // 走進視野那一刻，血突然變少不算剛挨打
+      v.hp = t.hp;
+      if (T0.shotT !== v.lastShot) { v.lastShot = T0.shotT; if (sees(t) && st.tick - T0.shotT < 4) { spawnProj(t.x, t.y, 84, T0.sx, T0.sy, false); v.archer.userData.atk = 0.28; v.archer.rotation.y = -Math.atan2(T0.sy - t.y, T0.sx - t.x); } }
+      animFig(v.archer, dt, false, false);
+    });
+    V.bases.forEach(function (b, i) {
+      var v = baseV[i], B0 = st.bases[i];
+      var inside = V.heroes.some(function (h) { return h && !h.dead && Math.abs(h.x - b.x) < 115 && Math.abs(h.y - b.y) < 115; });
+      var walls = false;
+      if (!me.dead && !window.__camOverride && figs.h0) {   // 主堡夾在鏡頭和自己的武將（含身邊親衛）中間也要淡化：開局、回城、重生都站在主堡門口
+        var hx = figs.h0.position.x, hz = figs.h0.position.z, sx0 = hx - camPos.x, sz0 = hz - camPos.z, k0 = Math.max(0, Math.min(1, ((b.x - camPos.x) * sx0 + (b.y - camPos.z) * sz0) / (sx0 * sx0 + sz0 * sz0 || 1)));
+        walls = Math.hypot(camPos.x + sx0 * k0 - b.x, camPos.z + sz0 * k0 - b.y) < 125; inside = inside || walls;
+      }
+      if (inside !== v.faded || walls !== v.walls) { v.faded = inside; v.walls = walls; v.grp.visible=!walls; v.flag.visible = !inside; v.fades.forEach(function (m) { var on = m.userData.fade === 1 ? inside : walls; m.transparent = on; m.opacity = on ? (m.userData.fade === 1 ? 0.12 : 0.22) : 1; m.depthWrite = !on; m.needsUpdate = true; }); }
+      drawLabel(v.lab, C.baseOpen(V, b.side) ? '' : '（先拆內塔）', b.hp / b.maxhp, '#ddd');
+      viewState.bases[i] = { side: b.side, faded: v.faded, open: C.baseOpen(V, b.side), labelText: C.baseOpen(V, b.side) ? '' : '（先拆內塔）' };
+      var bv = sees(b), bw = v.seen; v.seen = bv;
+      v.hp = b.hp;
+      if (B0.shotT !== v.lastShot) { v.lastShot = B0.shotT; if (sees(b) && st.tick - B0.shotT < 4) spawnProj(b.x, b.y, 95, B0.sx, B0.sy, true); }
+    });
+    function ownRing(v, p, R) {   // 佔領進度圈和底色
+      if (Math.abs(p.prog - v.prog) <= 1 && p.owner === v.owner) return;
+      v.prog = p.prog; v.owner = p.owner;
+      v.ring.geometry.dispose(); v.ring.geometry = new THREE.RingGeometry(R - 8, R, 48, 1, Math.PI / 2, Math.max(0.01, Math.abs(p.prog) / 100 * Math.PI * 2)).rotateX(-Math.PI / 2);
+      v.ringM.color.setHex(p.prog >= 0 ? TEAM_LT[0] : TEAM_LT[1]);
+      if (v.flm) v.flm.color.setHex(p.owner < 0 ? 0xdddddd : TEAM[p.owner]);
+      v.disk.material.color.setHex(p.owner < 0 ? (v.flm ? 0xffffff : 0x9fe8ff) : TEAM[p.owner]);
+      if (!v.flm) v.disk.material.opacity = p.owner < 0 ? 0.14 : 0.3;
+    }
+    V.points.forEach(function (p, i) {
+      var v = pointV[i]; ownRing(v, p, CFG.point.r);
+      var s = cmdView ? 80 : 17; v.lab.scale.set(s * (CFG.point.timed[p.k] ? 8 : 6), s, 1); v.lab.position.y = cmdView ? 240 : v.top + 14;
+      drawLabel(v.lab, pTxt(p), Math.abs(p.prog) / 100, p.owner < 0 ? '#f0e6c8' : p.owner ? '#ffb0a5' : '#b5d0ff');
+    });
+    Ele.frame(V, now, cmdView, figs);
+    squadFx();
+    // 投射物
+    for (var pi = projs.length - 1; pi >= 0; pi--) {
+      var pr=projs[pi];if(!pr.cannon){if(Forge.fly(pr,dt,camera,feel.get(),cmdView,figs))projs.splice(pi,1);continue} pr.t += dt / pr.dur;
+      var tt = Math.min(1, pr.t), pos = pr.a.clone().lerp(pr.b, tt); pos.y += Math.sin(tt * Math.PI) * pr.arc;
+      var nx = pr.a.clone().lerp(pr.b, Math.min(1, tt + 0.02)); nx.y += Math.sin(Math.min(1, tt + 0.02) * Math.PI) * pr.arc;
+      pr.o.position.copy(pos);
+      if (pr.o.isGroup) { pr.o.lookAt(nx); pr.o.rotateY(-Math.PI / 2); }
+      if (pr.t >= 1) { burst(pr.b.x, 12, pr.b.z, pr.o.isGroup ? 6 : 16, 1, 0.75, 0.3, pr.o.isGroup ? 70 : 110); fx.remove(pr.o); projs.splice(pi, 1); }
+    }
+    // 火花
+    for (var k = 0; k < NSP; k++) if (spLife[k] > 0) {
+      spLife[k] -= dt; spVel[k * 3 + 1] -= 300 * dt;
+      spPos[k * 3] += spVel[k * 3] * dt; spPos[k * 3 + 1] += spVel[k * 3 + 1] * dt; spPos[k * 3 + 2] += spVel[k * 3 + 2] * dt;
+      if (spLife[k] <= 0 || spPos[k * 3 + 1] < 0) { spLife[k] = 0; spPos[k * 3 + 1] = -999; }
+    }
+    spGeo.attributes.position.needsUpdate = true; spGeo.attributes.color.needsUpdate = true;
+    for (var ni = numbers.length - 1; ni >= 0; ni--) { var n = numbers[ni]; n.t += dt; n.s.position.y += dt * 30; n.s.material.opacity = 1 - n.t / 0.9; if (n.t > 0.9) { fx.remove(n.s); n.s.material.dispose(); numbers.splice(ni, 1); } }
+    for (var ri = rings.length - 1; ri >= 0; ri--) { var r = rings[ri]; r.t += dt; var q = r.t / r.dur; if (!r.fan) r.m.scale.setScalar(r.R * (0.2 + 0.8 * Math.min(1, q * 1.4))); r.m.material.opacity = r.o ? r.o * (1 - q * q * q) : (r.fan ? 0.5 : 0.9) * (1 - q); if (q >= 1) { fx.remove(r.m); r.m.geometry !== ringGeo && r.m.geometry.dispose(); rings.splice(ri, 1); } }
+
+    // 甲的點擊標記
+    if (!clickMark) { clickMark = new THREE.Mesh(new THREE.RingGeometry(10, 16, 24), new THREE.MeshBasicMaterial({ color: 0x7fff7f, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })); clickMark.rotation.x = -Math.PI / 2; scene.add(clickMark); }
+    clickMark.visible = !!gotoP && ctl === 'A'; if (gotoP) clickMark.position.set(gotoP.x, 1.5, gotoP.y);
+    // 鏡頭：英雄模式在英雄背後上方；指揮官模式拉到戰場上空
+    var wantPos = new THREE.Vector3(), wantTgt = new THREE.Vector3();
+    var ov = window.__camOverride;
+    if (ov) {
+      wantTgt.set(ov.x + Math.cos(ov.yaw) * 40, 30, ov.y + Math.sin(ov.yaw) * 40);
+      wantPos.set(ov.x - Math.cos(ov.yaw) * ov.d * Math.cos(ov.p), 30 + ov.d * Math.sin(ov.p), ov.y - Math.sin(ov.yaw) * ov.d * Math.cos(ov.p));
+      sc.left = sc.bottom = -520; sc.right = sc.top = 520;
+    } else if (!me.dead && !FORCE_CMD) {
+      var hf = figs.h0 ? figs.h0.position : new THREE.Vector3(me.x, 0, me.y), D = 210;
+      var lead=40*Math.min(1,Math.cos(camPitch)*1.04);wantTgt.set(hf.x+Math.cos(camYaw)*lead,34,hf.z+Math.sin(camYaw)*lead);
+      wantPos.set(hf.x - Math.cos(camYaw) * D * Math.cos(camPitch), 34 + D * Math.sin(camPitch), hf.z - Math.sin(camYaw) * D * Math.cos(camPitch));
+      sc.left = sc.bottom = -520; sc.right = sc.top = 520;
+    } else {
+      var asp = camera.aspect, fit = Math.max(1.5 * MH / MW, 1.42 / asp);   // 5400×3600 時是 1，地圖加高就拉遠
+      wantTgt.set(MW / 2, 0, MH / 2 + MH / 30);
+      wantPos.set(MW / 2, MW * 0.65 * fit, MH / 2 + MW * 0.425 * fit);
+      sc.left = sc.bottom = -MW * 0.625; sc.right = sc.top = MW * 0.625;
+    }
+    if(!cmdView){let y=Valley.height(ov?ov.x:hf.x,ov?ov.y:hf.z);wantPos.y+=y;wantTgt.y+=y;if(!ov&&thirdP()){for(let k=1;k<=12;k++){let f=k/12,X=hf.x+(wantPos.x-hf.x)*f,Z=hf.z+(wantPos.z-hf.z)*f; wantPos.y=Math.max(wantPos.y,34+y+(Valley.height(X,Z)+10-34-y)/f)}}} var kk = Math.min(1, dt * 5);
+    if (window.__snapCam || (thirdP() && !me.dead && !FORCE_CMD)) { kk = 1; }   // 背後視角不做緩動，轉向才跟手
+    camPos.lerp(wantPos, kk); camTgt.lerp(wantTgt, kk);
+    camera.position.copy(camPos); camera.lookAt(camTgt);
+    for (var li = later.length - 1; li >= 0; li--) if ((later[li].t -= dt) <= 0) { feel.hit(later[li].h); later.splice(li, 1); }
+    if (afterView.length) flushFeel(true);
+    feel.update(dt); Valley.frame(now,figs.h0?.position,cmdView); Sequence.frame(camera, study ? dt * Arena.speed : dt, cmdView, figs, seesAt); feel.applyCamera(camera, camPos.distanceTo(camTgt)); Ele.ghost(camera.position, !ov && !cmdView ? hf : null, figs, now);
+    var lk = cmdView ? MW / 2400 : 1;
+    sun.target.position.set(camTgt.x, 0, camTgt.z); sun.position.set(camTgt.x + 410 * lk, 790 * lk, camTgt.z + 780 * lk);
+    scene.fog.near = cmdView ? MW * 1.2 : 330; scene.fog.far = cmdView ? MW * 3 : 2180;
+    sc.updateProjectionMatrix();
+    Pass.wind(camera,now,cmdView); HanLand.frame(camera,now,cmdView,me,world,figs,!!window.__camOverride,towerV,pointV); HpBars.frame(scene, renderer, V.units, figs, ME); renderer.render(scene, camera);
+    drawMini();
+  }
+
+  // ---- 小地圖 ----
+  var mini = $('mini'), mg = mini.getContext('2d');
+  function drawMini() {
+    var sx = mini.width / MW, sy = mini.height / MH;
+    mg.fillStyle = '#3d6a2c'; mg.fillRect(0, 0, mini.width, mini.height);
+    mg.strokeStyle = '#b19677'; mg.lineWidth = 5; mg.lineJoin = 'round';
+    CFG.map.lanes.forEach(function (p) { mg.beginPath(); mg.moveTo(p[0][0] * sx, p[0][1] * sy); for (var i = 1; i < p.length; i++) mg.lineTo(p[i][0] * sx, p[i][1] * sy); mg.stroke(); });
+    mg.globalCompositeOperation = 'multiply'; mg.globalAlpha = 0.6; mg.drawImage(fogC, 0, 0, mini.width, mini.height); mg.globalAlpha = 1; mg.globalCompositeOperation = 'source-over';   // 沒視野的地方罩暗
+    var V = vw(), DOT = ['#5090ff', '#ff5040', '#e8dcc0'];
+    V.points.forEach(function (p) { var x = p.x * sx, y = p.y * sy; mg.fillStyle = p.owner < 0 ? '#e8dcc0' : DOT[p.owner]; mg.strokeStyle = '#111'; mg.lineWidth = 1.5; mg.beginPath(); mg.arc(x, y, 9, 0, 7); mg.fill(); mg.stroke(); mg.fillStyle = p.owner < 0 ? '#222' : '#fff'; mg.font = 'bold 12px "Microsoft JhengHei",sans-serif'; mg.textAlign = 'center'; mg.fillText({ mine: '鐵', barr: '營', siege: '石', stable: '馬', pass: '關', fort: '塞' }[p.k], x, y + 4.5);
+      if (p.lim > 0 || p.gap > 0) { var tt = p.gap > 0 ? '空 ' + mmss(p.gap) : mmss(p.lim); mg.font = 'bold 12px "Microsoft JhengHei",sans-serif'; mg.lineWidth = 3; mg.strokeStyle = '#000'; mg.textAlign = 'left'; mg.strokeText(tt, x + 12, y + 4); mg.fillStyle = p.gap > 0 ? '#ffe08a' : '#fff'; mg.fillText(tt, x + 12, y + 4); mg.textAlign = 'center'; }
+      var gt = gNum(p) + (p.lord ? '＋將' : ''); mg.font = 'bold 11px sans-serif'; mg.lineWidth = 3; mg.strokeStyle = '#000'; mg.strokeText(gt, x, y + 20); mg.fillStyle = p.vis ? '#fff' : '#b8b8b8'; mg.fillText(gt, x, y + 20); });   // 守軍現有／最多；灰字是最後看到的
+    V.bases.forEach(function (b) { mg.fillStyle = b.side ? '#c8352b' : '#2f62d0'; mg.fillRect(b.x * sx - 7, b.y * sy - 7, 14, 14); });
+    V.towers.forEach(function (t) { mg.fillStyle = t.hp > 0 ? (t.side ? '#ff8a7a' : '#8ab0ff') : '#555'; mg.fillRect(t.x * sx - 3, t.y * sy - 3, 6, 6); });
+    V.units.forEach(function (u) { mg.fillStyle = DOT[u.side]; mg.fillRect(u.x * sx - 1, u.y * sy - 1, 2, 2); });
+    V.heroes.forEach(function (h) { if (!h || h.dead) return; mg.fillStyle = '#fff'; mg.beginPath(); mg.arc(h.x * sx, h.y * sy, 4, 0, 7); mg.fill(); mg.fillStyle = h.side ? '#c8352b' : '#2f62d0'; mg.beginPath(); mg.arc(h.x * sx, h.y * sy, 2.6, 0, 7); mg.fill(); });
+    Ele.mini(mg, sx, sy, V);
+    drawWarn(sx, sy);
+    var me = st.heroes[ME];
+    if (!me.dead) { mg.strokeStyle = '#fff'; mg.lineWidth = 1.5; mg.beginPath(); mg.moveTo(me.x * sx, me.y * sy); mg.lineTo(me.x * sx + Math.cos(camYaw) * 16, me.y * sy + Math.sin(camYaw) * 16); mg.stroke(); }
+  }
+
+  // ---- 主迴圈 ----
+  function frame(now) {
+    if (last === undefined) last = now;
+    var dtm = Math.min(250, now - last); last = now;
+    var sp = +$('speed').value;
+    acc += $('pick').style.display === 'flex' ? 0 : dtm * sp;   // 選將畫面時暫停
+    var stepMs = 1000 / TPS, n = 0;
+    while (acc >= stepMs && !st.over && n < 400) { tick(); acc -= stepMs; n++; }
+    if (st.over) acc = 0;
+    alpha = sp > 1 ? 1 : Math.min(1, acc / stepMs);
+    if ($('pick').style.display !== 'flex') { render(now); updPanel(); }
+    soundTick();
+    requestAnimationFrame(frame);
+  }
+
+  $('btnNew').onclick = function () { newGame(+$('seed').value >>> 0, $('spectate').checked); };
+  $('btnAgain').onclick = function () { newGame((+$('seed').value + 1) >>> 0, $('spectate').checked); $('seed').value = st.seed; };
+  function say(t) { $('status').textContent = t; $('ovMsg').textContent = t; }   // 結束畫面蓋住面板，所以兩處都寫
+  function saveFail(err) {
+    if (err && err.code === 'declined') say('已取消，重播檔沒有存。');
+    else say('重播檔沒存成：' + ((err && (err.code || err.message)) || '不明原因'));
+  }
+  $('btnSave').onclick = $('btnSaveEnd').onclick = function () {
+    if (replay) { say('正在播重播，這時不能存重播檔。'); return; }
+    try {
+      var data = JSON.stringify(C.makeReplay(st, log));
+      var name = 'replay_seed' + st.seed + '_t' + st.tick + '.json';
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+        a.download = name; a.click();
+        say('已交給瀏覽器下載：' + name);
+    } catch (err) { saveFail(err); }
+  };
+  // 複製回報：遊戲、版本、種子、時間點、瀏覽器（不放網址，免得帶出玩家自己電腦的路徑）
+  function reportText() {
+    var h = st.opts.heroes;
+    return ['遊戲：' + "即時對戰：大地圖", '版本：' + "v5.11", '種子：' + st.seed, '時間點：' + fmtT(Math.floor(st.tick / TPS)) + '（第 ' + st.tick + ' 格）',
+      '對局：' + CFG.heroes[h[0]].name + '，難度' + (DIFF_N[st.opts.diff] || st.opts.diff) + (replay ? '，重播' : ais[0] && ais[0].side === ME ? '，觀戰' : ''),
+      '瀏覽器：' + navigator.userAgent, '問題：（請寫在這裡）'].join('\n');
+  }
+  function copyOld(t) {   // 沒有剪貼簿權限時的老方法
+    var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.appendChild(a); a.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok;
+  }
+  $('btnReport').onclick = $('btnReportEnd').onclick = function () {
+    var t = reportText(), good = function () { say('已複製回報，貼給作者就好。'); }, old = function () { if (copyOld(t)) good(); else window.prompt('複製不了，請自己選取複製：', t); };
+    this.blur();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(good, old); else old();
+  };
+  ['lnkReport', 'lnkReportEnd'].forEach(function (id) {
+    $(id).onclick = function () { this.href = "https://github.com/terryh2416/games" + '/issues/new?title=' + encodeURIComponent('[' + "v5.11" + '] ') + '&body=' + encodeURIComponent(reportText()); };
+  });
+  $('file').onchange = function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { try { startReplay(JSON.parse(r.result)); } catch (err) { $('status').textContent = '重播檔讀不了：' + err.message; } };
+    r.readAsText(f); e.target.value = '';
+  };
+
+  // 測試用網址參數：?hero=meng|gong|jun、&diff=easy|normal|hard 跳過選將；?spectate 電腦對電腦；&ticks=N 先快轉；&cmd 俯瞰
+  var qs = location.search, mh = /[?&]hero=(\w+)/.exec(qs), md = /[?&]diff=(\w+)/.exec(qs), spec = /spectate/.test(qs);
+  if (mh && CFG.heroes[mh[1]]) selHero = mh[1];
+  if (md && CFG.diff[md[1]]) selDiff = md[1];
+  $('spectate').checked = spec;
+  drawPick(); newGame(1, spec);
+  if (!mh && !spec && !/ticks=/.test(qs)) showPick(true);
+  var mt = /ticks=(\d+)/.exec(qs); fast = true; if (mt) for (var q = 0; q < +mt[1] && !st.over; q++) tick(); fast = false;
+  if (mt) $('status').textContent = '快轉 ' + st.tick + ' tick，局面雜湊 ' + C.hash(st);
+  $('btnGo').onclick = function () { feel.play('出陣'); showPick(false); newGame(+$('seed').value >>> 0, $('spectate').checked); };
+  $('btnArena').onclick = openArena;
+  $('btnPick').onclick = function () { drawPick(); showPick(true); };
+  $('btnTech').onclick = function () { if (techOpen) closeTech(); else openTech(); };
+  $('btnRecall').onclick = function () { openMenu('b'); };
+  $('btnBoard').onclick = toggleBoard;
+  $('board').onclick = toggleBoard;
+  window.__game = { feel: feel, feelSet: feelSet, leave: leaveArena, openArena: openArena, openMenu: openMenu, get menu() { return menuK; }, get later() { return later.length; }, get st() { return st; }, get sight(){return [camPitch,camPos.y,camTgt.y,camera.getWorldDirection(new THREE.Vector3()).y]},get yaw() { return camYaw; }, get face() { var f = figs['h' + ME]; return f ? Math.atan2(Math.sin(-f.rotation.y), Math.cos(-f.rotation.y)) : null; }, get locked() { return locked(); }, get sens() { return sens(); },
+    get sound() { return GameSound; }, opt: OPT, get log() { return log; }, get ctl() { return ctl; }, setCtl: setCtl, groundAt: groundAt, tick: tick, act: act, openTech: openTech, closeTech: closeTech, get techOpen() { return techOpen; }, enemyAt: enemyAt, get target() { return gotoT; }, get known() { return vw(); }, get stats02(){return {...renderer.info.render}},get figs() { return figs; }, pick: function (h, d) { selHero = h; selDiff = d || selDiff; showPick(false); newGame(st.seed, false); }, render: function () { render(performance.now()); },
+    get view() { viewState.arrowsFlying = projs.filter(function (p) { return !p.cannon; }).length; return viewState; } };
+  if (/[?&]stage=1/.test(qs)) openArena();
+  updPanel();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
