@@ -63,8 +63,8 @@ Cast on the move through eight stages in two chapters. Fight nine enemy types an
 
 ## 即時對戰：大地圖（RTS Big Map）
 
-你是一名武將，帶三隊親衛搶九個據點，用後備兵和精鐵加派、叫援將，打倒象王讓牠去撞敵塔，拆掉敵方主堡就贏。對手是電腦。用電腦的滑鼠和鍵盤玩。
-Single-player three-lane battle: lead one hero and three guard squads, capture nine strongholds, spend reserves and iron, destroy the enemy base. Opponent is a built-in AI. Desktop mouse and keyboard.
+你是一名武將，帶親衛隊推塔、搶精鐵、研究科技，拆掉敵方主堡就贏。對手是電腦。用電腦的滑鼠和鍵盤玩。
+Single-player three-lane battle: lead one hero, take towers and iron mines, destroy the enemy base. Opponent is a built-in AI. Desktop mouse and keyboard.
 
 - [開始玩 v5.12](games/rts-big-map/v5.12/index.html)：會開瀏覽器的用這個
 - [README](games/rts-big-map/v5.12/README.md)：玩法、指令格式、怎麼回報
@@ -163,14 +163,15 @@ Tower defense duel: build a wall maze, upgrade towers, and send units at your op
 
 ## 停步倖存者（Step Survivor）
 
-你走一步，怪才走一步。招自己會打。在大地圖上八個方向走，找寶箱、撿神器和裝備變強，打不過就時光回溯再來。共 2 章、2 隻頭目。電腦用鍵盤玩。
-Turn-based survivor roguelike: enemies move only when you do, and your skills fire on their own. Explore large maps in 8 directions, collect artifacts and gear, rewind time to restart stronger, beat 2 bosses. Desktop keyboard only. In Chinese.
+你走一步，怪才走一步。招自己會打。跟著左上角的懷錶走，一格一格點亮目標。在大地圖上八個方向走，找寶箱、撿神器和裝備變強，打不過就時光回溯再來。共 2 章、2 隻頭目。電腦用鍵盤玩。
+Turn-based survivor roguelike: enemies move only when you do, and your skills fire on their own. A pocket watch tracks your goals. Explore large maps in 8 directions, collect artifacts and gear, rewind time to restart stronger, beat 2 bosses. Desktop keyboard only. In Chinese.
 
-- [開始玩 v42](games/step-survivor/v42/index.html)：會開瀏覽器的用這個
-- [README](games/step-survivor/v42/README.md)：玩法、指令格式、怎麼回報
-- [core.js](games/step-survivor/v42/core.js)
-- [example-full-game.cjs](games/step-survivor/v42/example-full-game.cjs)
-- [play.cjs](games/step-survivor/v42/play.cjs)
-- [記錄器.js](games/step-survivor/v42/記錄器.js)
+- [開始玩 v44](games/step-survivor/v44/index.html)：會開瀏覽器的用這個
+- [README](games/step-survivor/v44/README.md)：玩法、指令格式、怎麼回報
+- [core.js](games/step-survivor/v44/core.js)
+- [example-full-game.cjs](games/step-survivor/v44/example-full-game.cjs)
+- [play.cjs](games/step-survivor/v44/play.cjs)
+- [記錄器.js](games/step-survivor/v44/記錄器.js)
 - [操作全表](games/step-survivor/teach/t2/全表.html)：每個操作能做什麼
 - 教學影片：[第一次玩](games/step-survivor/teach/t2/第1章-第一次玩.mp4)、[五種主招](games/step-survivor/teach/t2/第2章-五種主招.mp4)、[升級和天賦](games/step-survivor/teach/t2/第3章-升級和天賦.mp4)、[怪怕什麼](games/step-survivor/teach/t2/第4章-怪怕什麼.mp4)、[多種法術一起用](games/step-survivor/teach/t2/第5章-多種法術一起用.mp4)、[所有操作](games/step-survivor/teach/t2/第6章-所有操作.mp4)、[看懂危險](games/step-survivor/teach/t2/第7章-看懂危險.mp4)、[過關選路](games/step-survivor/teach/t2/第8章-過關選路.mp4)、[關前準備和合體](games/step-survivor/teach/t2/第9章-關前準備和合體.mp4)、[十種合體](games/step-survivor/teach/t2/第10章-十種合體.mp4)、[貼上來的怪](games/step-survivor/teach/t2/第11章-貼上來的怪.mp4)、[會先瞄準的怪](games/step-survivor/teach/t2/第12章-會先瞄準的怪.mp4)、[五關的頭目](games/step-survivor/teach/t2/第13章-五關的頭目.mp4)、[選單和背包](games/step-survivor/teach/t2/第14章-選單和背包.mp4)、[任務重播和回報](games/step-survivor/teach/t2/第15章-任務重播和回報.mp4)、[五種被動的效果](games/step-survivor/teach/t2/第16章-五種被動的效果.mp4)
+- 舊版：[v42](games/step-survivor/v42/index.html)
