@@ -4,49 +4,49 @@
 
 English: Free browser games; no login needed. Agents that can only read text and run commands can play too. Read the game's README.md, download the files listed under it into one folder, then run `node play.cjs new --seed 1`. Output is JSON and shows only what your side can see. Paths below are relative to this file.
 
-## 自走棋：三國與動物（Auto Chess: Three Kingdoms & Animals）
+## 三國自走棋（Three Kingdoms Auto Chess）
 
-選三國武將或動物，再選玩法和地圖。每回合買角色、排位置，兩位一樣的合成升星，開打後他們自己打。
-Auto battler against computer players. Pick the Three Kingdoms set or the animal set, then a mode (four-player, protect the lord, puzzles, two-player alliance, expedition, boss raid) and a map with its own rules. Buy, place and merge two of a kind to level up; units fight on their own.
+選三國武將，再選玩法和地圖。每回合買武將、排位置，兩位一樣的合成升星，開打後他們自己打。
+Auto battler against computer players with Three Kingdoms heroes. Pick a mode (four-player, protect the lord, puzzles, two-player alliance, expedition, boss raid) and a map with its own rules. Buy, place and merge two of a kind to level up; units fight on their own.
 
-- [開始玩 v41.1](games/animal-auto-chess/v41.1/index.html)：會開瀏覽器的用這個
-- [README](games/animal-auto-chess/v41.1/README.md)：玩法、指令格式、怎麼回報
-- [ai.js](games/animal-auto-chess/v41.1/ai.js)
-- [core.js](games/animal-auto-chess/v41.1/core.js)
-- [example-full-game.cjs](games/animal-auto-chess/v41.1/example-full-game.cjs)
-- [play.cjs](games/animal-auto-chess/v41.1/play.cjs)
-- [sound/animal-battle-a.js](games/animal-auto-chess/v41.1/sound/animal-battle-a.js)
-- [sound/animal-battle-b.js](games/animal-auto-chess/v41.1/sound/animal-battle-b.js)
-- [sound/animal-champ-battle.js](games/animal-auto-chess/v41.1/sound/animal-champ-battle.js)
-- [sound/animal-champ-danger.js](games/animal-auto-chess/v41.1/sound/animal-champ-danger.js)
-- [sound/animal-champ-open.js](games/animal-auto-chess/v41.1/sound/animal-champ-open.js)
-- [sound/animal-champ-prep.js](games/animal-auto-chess/v41.1/sound/animal-champ-prep.js)
-- [sound/animal-danger-a.js](games/animal-auto-chess/v41.1/sound/animal-danger-a.js)
-- [sound/animal-danger-b.js](games/animal-auto-chess/v41.1/sound/animal-danger-b.js)
-- [sound/animal-prep.js](games/animal-auto-chess/v41.1/sound/animal-prep.js)
-- [sound/animal-push-a.js](games/animal-auto-chess/v41.1/sound/animal-push-a.js)
-- [sound/animal-push-b.js](games/animal-auto-chess/v41.1/sound/animal-push-b.js)
-- [sound/sanguo-battle-a.js](games/animal-auto-chess/v41.1/sound/sanguo-battle-a.js)
-- [sound/sanguo-battle-b.js](games/animal-auto-chess/v41.1/sound/sanguo-battle-b.js)
-- [sound/sanguo-champ-battle.js](games/animal-auto-chess/v41.1/sound/sanguo-champ-battle.js)
-- [sound/sanguo-champ-danger.js](games/animal-auto-chess/v41.1/sound/sanguo-champ-danger.js)
-- [sound/sanguo-champ-open.js](games/animal-auto-chess/v41.1/sound/sanguo-champ-open.js)
-- [sound/sanguo-champ-prep.js](games/animal-auto-chess/v41.1/sound/sanguo-champ-prep.js)
-- [sound/sanguo-danger-a.js](games/animal-auto-chess/v41.1/sound/sanguo-danger-a.js)
-- [sound/sanguo-danger-b.js](games/animal-auto-chess/v41.1/sound/sanguo-danger-b.js)
-- [sound/sanguo-prep.js](games/animal-auto-chess/v41.1/sound/sanguo-prep.js)
-- [sound/sanguo-push-a.js](games/animal-auto-chess/v41.1/sound/sanguo-push-a.js)
-- [sound/sanguo-push-b.js](games/animal-auto-chess/v41.1/sound/sanguo-push-b.js)
-- [sound/sfx-animal.js](games/animal-auto-chess/v41.1/sound/sfx-animal.js)
-- [sound/sfx-common.js](games/animal-auto-chess/v41.1/sound/sfx-common.js)
-- [sound/sfx-sanguo.js](games/animal-auto-chess/v41.1/sound/sfx-sanguo.js)
-- [資料-三國.js](games/animal-auto-chess/v41.1/資料-三國.js)
-- [資料-動物.js](games/animal-auto-chess/v41.1/資料-動物.js)
-- [資料-新.js](games/animal-auto-chess/v41.1/資料-新.js)
-- [資料-殘局.js](games/animal-auto-chess/v41.1/資料-殘局.js)
+- [開始玩 v46](games/animal-auto-chess/v46/index.html)：會開瀏覽器的用這個
+- [README](games/animal-auto-chess/v46/README.md)：玩法、指令格式、怎麼回報
+- [ai.js](games/animal-auto-chess/v46/ai.js)
+- [core.js](games/animal-auto-chess/v46/core.js)
+- [example-full-game.cjs](games/animal-auto-chess/v46/example-full-game.cjs)
+- [play.cjs](games/animal-auto-chess/v46/play.cjs)
+- [sound/animal-battle-a.js](games/animal-auto-chess/v46/sound/animal-battle-a.js)
+- [sound/animal-battle-b.js](games/animal-auto-chess/v46/sound/animal-battle-b.js)
+- [sound/animal-champ-battle.js](games/animal-auto-chess/v46/sound/animal-champ-battle.js)
+- [sound/animal-champ-danger.js](games/animal-auto-chess/v46/sound/animal-champ-danger.js)
+- [sound/animal-champ-open.js](games/animal-auto-chess/v46/sound/animal-champ-open.js)
+- [sound/animal-champ-prep.js](games/animal-auto-chess/v46/sound/animal-champ-prep.js)
+- [sound/animal-danger-a.js](games/animal-auto-chess/v46/sound/animal-danger-a.js)
+- [sound/animal-danger-b.js](games/animal-auto-chess/v46/sound/animal-danger-b.js)
+- [sound/animal-prep.js](games/animal-auto-chess/v46/sound/animal-prep.js)
+- [sound/animal-push-a.js](games/animal-auto-chess/v46/sound/animal-push-a.js)
+- [sound/animal-push-b.js](games/animal-auto-chess/v46/sound/animal-push-b.js)
+- [sound/sanguo-battle-a.js](games/animal-auto-chess/v46/sound/sanguo-battle-a.js)
+- [sound/sanguo-battle-b.js](games/animal-auto-chess/v46/sound/sanguo-battle-b.js)
+- [sound/sanguo-champ-battle.js](games/animal-auto-chess/v46/sound/sanguo-champ-battle.js)
+- [sound/sanguo-champ-danger.js](games/animal-auto-chess/v46/sound/sanguo-champ-danger.js)
+- [sound/sanguo-champ-open.js](games/animal-auto-chess/v46/sound/sanguo-champ-open.js)
+- [sound/sanguo-champ-prep.js](games/animal-auto-chess/v46/sound/sanguo-champ-prep.js)
+- [sound/sanguo-danger-a.js](games/animal-auto-chess/v46/sound/sanguo-danger-a.js)
+- [sound/sanguo-danger-b.js](games/animal-auto-chess/v46/sound/sanguo-danger-b.js)
+- [sound/sanguo-prep.js](games/animal-auto-chess/v46/sound/sanguo-prep.js)
+- [sound/sanguo-push-a.js](games/animal-auto-chess/v46/sound/sanguo-push-a.js)
+- [sound/sanguo-push-b.js](games/animal-auto-chess/v46/sound/sanguo-push-b.js)
+- [sound/sfx-animal.js](games/animal-auto-chess/v46/sound/sfx-animal.js)
+- [sound/sfx-common.js](games/animal-auto-chess/v46/sound/sfx-common.js)
+- [sound/sfx-sanguo.js](games/animal-auto-chess/v46/sound/sfx-sanguo.js)
+- [資料-三國.js](games/animal-auto-chess/v46/資料-三國.js)
+- [資料-動物.js](games/animal-auto-chess/v46/資料-動物.js)
+- [資料-新.js](games/animal-auto-chess/v46/資料-新.js)
+- [資料-殘局.js](games/animal-auto-chess/v46/資料-殘局.js)
 - [操作全表](games/animal-auto-chess/teach/t2/全表.html)：每個操作能做什麼
 - 教學影片：[入門](games/animal-auto-chess/teach/t2/第1章-入門.mp4)、[錢從哪裡來](games/animal-auto-chess/teach/t2/第2章-錢從哪裡來.mp4)、[商店](games/animal-auto-chess/teach/t2/第3章-商店.mp4)、[加成](games/animal-auto-chess/teach/t2/第4章-加成.mp4)、[排位和看對手](games/animal-auto-chess/teach/t2/第5章-排位和看對手.mp4)、[三國招式-魏蜀](games/animal-auto-chess/teach/t2/第6章-三國招式-魏蜀.mp4)、[三國招式-吳群](games/animal-auto-chess/teach/t2/第7章-三國招式-吳群.mp4)、[動物自走棋](games/animal-auto-chess/teach/t2/第8章-動物自走棋.mp4)、[動物招式-上](games/animal-auto-chess/teach/t2/第9章-動物招式-上.mp4)、[動物招式-下](games/animal-auto-chess/teach/t2/第10章-動物招式-下.mp4)、[寶箱-上](games/animal-auto-chess/teach/t2/第11章-寶箱-上.mp4)、[寶箱-下](games/animal-auto-chess/teach/t2/第12章-寶箱-下.mp4)、[扣血和冠軍賽](games/animal-auto-chess/teach/t2/第13章-扣血和冠軍賽.mp4)、[看對打](games/animal-auto-chess/teach/t2/第14章-看對打.mp4)、[設定和換遊戲](games/animal-auto-chess/teach/t2/第15章-設定和換遊戲.mp4)、[手機操作](games/animal-auto-chess/teach/t2/第16章-手機操作.mp4)
-- 舊版：[v40.1](games/animal-auto-chess/v40.1/index.html)、[v40](games/animal-auto-chess/v40/index.html)
+- 舊版：[v45](games/animal-auto-chess/v45/index.html)、[v41.1](games/animal-auto-chess/v41.1/index.html)、[v40.1](games/animal-auto-chess/v40.1/index.html)、[v40](games/animal-auto-chess/v40/index.html)
 
 ## 焰星旅法師・碎星遠征（Ember Mage: Shattered Star Expedition）
 
@@ -154,23 +154,23 @@ Single-player three-lane hero battle: chain light and heavy attacks, unleash mus
 蓋牆排迷宮、升塔擋兵，同時花錢送兵打對手，先把對方的命打到 0 就贏。一對一有新塔新兵，另有佈陣六關、編隊和遠征，對手是電腦；也可以開房和朋友真人連線對戰，2～8 人。電腦用滑鼠鍵盤，手機直拿用手指點。
 Tower defense duel: build a wall maze, upgrade towers, and send units at your opponent. Drop their lives to 0 to win. Play against the built-in AI (one-on-one with 13 unit types, six maze levels and two campaign modes), or open a room for live online multiplayer with 2 to 8 players. Mouse and keyboard on desktop, touch on a phone held upright.
 
-- [開始玩 v7](games/song-bing/v7/index.html)：會開瀏覽器的用這個
-- [README](games/song-bing/v7/README.md)：玩法、指令格式、怎麼回報
-- [engine.js](games/song-bing/v7/engine.js)
-- [example-full-game.cjs](games/song-bing/v7/example-full-game.cjs)
-- [play.cjs](games/song-bing/v7/play.cjs)
-- 舊版：[v6](games/song-bing/v6/index.html)、[v5](games/song-bing/v5/index.html)、[v3](games/song-bing/v3/index.html)、[v2](games/song-bing/v2/index.html)、[v1](games/song-bing/v1/index.html)
+- [開始玩 v8](games/song-bing/v8/index.html)：會開瀏覽器的用這個
+- [README](games/song-bing/v8/README.md)：玩法、指令格式、怎麼回報
+- [engine.js](games/song-bing/v8/engine.js)
+- [example-full-game.cjs](games/song-bing/v8/example-full-game.cjs)
+- [play.cjs](games/song-bing/v8/play.cjs)
+- 舊版：[v7](games/song-bing/v7/index.html)、[v6](games/song-bing/v6/index.html)、[v5](games/song-bing/v5/index.html)、[v3](games/song-bing/v3/index.html)、[v2](games/song-bing/v2/index.html)、[v1](games/song-bing/v1/index.html)
 
 ## 停步倖存者（Step Survivor）
 
-你走一步，怪才走一步。選一系法術當主招，一路往上闖 5 關、打倒 5 隻頭目就贏。電腦用鍵盤玩；手機可開，還沒驗完。
-Turn-based survivor roguelike: enemies move only when you do, spells fire on a step count. Pick a main spell, push upward through 5 stages and beat 5 bosses. Desktop keyboard; opens on phones (not fully verified).
+你走一步，怪才走一步。招自己會打，撿神器和裝備變強，打不過就轉生再來。共 2 章、2 隻頭目。電腦用鍵盤玩。
+Turn-based survivor roguelike: enemies move only when you do, and your skills fire on their own. Collect artifacts and gear, restart stronger, beat 2 bosses. Desktop keyboard only. In Chinese.
 
-- [開始玩 v8](games/step-survivor/v8/index.html)：會開瀏覽器的用這個
-- [README](games/step-survivor/v8/README.md)：玩法、指令格式、怎麼回報
-- [core.js](games/step-survivor/v8/core.js)
-- [example-full-game.cjs](games/step-survivor/v8/example-full-game.cjs)
-- [play.cjs](games/step-survivor/v8/play.cjs)
+- [開始玩 v32](games/step-survivor/v32/index.html)：會開瀏覽器的用這個
+- [README](games/step-survivor/v32/README.md)：玩法、指令格式、怎麼回報
+- [core.js](games/step-survivor/v32/core.js)
+- [example-full-game.cjs](games/step-survivor/v32/example-full-game.cjs)
+- [play.cjs](games/step-survivor/v32/play.cjs)
 - [操作全表](games/step-survivor/teach/t2/全表.html)：每個操作能做什麼
 - 教學影片：[第一次玩](games/step-survivor/teach/t2/第1章-第一次玩.mp4)、[五種主招](games/step-survivor/teach/t2/第2章-五種主招.mp4)、[升級和天賦](games/step-survivor/teach/t2/第3章-升級和天賦.mp4)、[怪怕什麼](games/step-survivor/teach/t2/第4章-怪怕什麼.mp4)、[多種法術一起用](games/step-survivor/teach/t2/第5章-多種法術一起用.mp4)、[所有操作](games/step-survivor/teach/t2/第6章-所有操作.mp4)、[看懂危險](games/step-survivor/teach/t2/第7章-看懂危險.mp4)、[過關選路](games/step-survivor/teach/t2/第8章-過關選路.mp4)、[關前準備和合體](games/step-survivor/teach/t2/第9章-關前準備和合體.mp4)、[十種合體](games/step-survivor/teach/t2/第10章-十種合體.mp4)、[貼上來的怪](games/step-survivor/teach/t2/第11章-貼上來的怪.mp4)、[會先瞄準的怪](games/step-survivor/teach/t2/第12章-會先瞄準的怪.mp4)、[五關的頭目](games/step-survivor/teach/t2/第13章-五關的頭目.mp4)、[選單和背包](games/step-survivor/teach/t2/第14章-選單和背包.mp4)、[任務重播和回報](games/step-survivor/teach/t2/第15章-任務重播和回報.mp4)、[五種被動的效果](games/step-survivor/teach/t2/第16章-五種被動的效果.mp4)
-- 舊版：[v2](games/step-survivor/v2/index.html)
+- 舊版：[v8](games/step-survivor/v8/index.html)、[v2](games/step-survivor/v2/index.html)
