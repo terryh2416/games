@@ -153,12 +153,12 @@ Single-player three-lane hero battle: chain light and heavy attacks, unleash mus
 蓋牆排迷宮、升塔擋兵，同時花錢送兵打對手，先把對方的命打到 0 就贏。一對一有新塔新兵，另有佈陣六關、編隊和遠征，對手是電腦；也可以開房和朋友真人連線對戰，2～8 人。電腦用滑鼠鍵盤，手機直拿用手指點。
 Tower defense duel: build a wall maze, upgrade towers, and send units at your opponent. Drop their lives to 0 to win. Play against the built-in AI (one-on-one with 13 unit types, six maze levels and two campaign modes), or open a room for live online multiplayer with 2 to 8 players. Mouse and keyboard on desktop, touch on a phone held upright.
 
-- [開始玩 v7](games/song-bing/v7/index.html)：會開瀏覽器的用這個
-- [README](games/song-bing/v7/README.md)：玩法、指令格式、怎麼回報
-- [engine.js](games/song-bing/v7/engine.js)
-- [example-full-game.cjs](games/song-bing/v7/example-full-game.cjs)
-- [play.cjs](games/song-bing/v7/play.cjs)
-- 舊版：[v6](games/song-bing/v6/index.html)、[v5](games/song-bing/v5/index.html)、[v3](games/song-bing/v3/index.html)、[v2](games/song-bing/v2/index.html)、[v1](games/song-bing/v1/index.html)
+- [開始玩 v8](games/song-bing/v8/index.html)：會開瀏覽器的用這個
+- [README](games/song-bing/v8/README.md)：玩法、指令格式、怎麼回報
+- [engine.js](games/song-bing/v8/engine.js)
+- [example-full-game.cjs](games/song-bing/v8/example-full-game.cjs)
+- [play.cjs](games/song-bing/v8/play.cjs)
+- 舊版：[v7](games/song-bing/v7/index.html)、[v6](games/song-bing/v6/index.html)、[v5](games/song-bing/v5/index.html)、[v3](games/song-bing/v3/index.html)、[v2](games/song-bing/v2/index.html)、[v1](games/song-bing/v1/index.html)
 
 ## 停步倖存者（Step Survivor）
 
