@@ -47,7 +47,6 @@ Auto battler against computer players with Three Kingdoms heroes. Pick a mode (f
 - [資料-殘局.js](games/animal-auto-chess/v51/資料-殘局.js)
 - [操作全表](games/animal-auto-chess/teach/t2/全表.html)：每個操作能做什麼
 - 教學影片：[入門](games/animal-auto-chess/teach/t2/第1章-入門.mp4)、[錢從哪裡來](games/animal-auto-chess/teach/t2/第2章-錢從哪裡來.mp4)、[商店](games/animal-auto-chess/teach/t2/第3章-商店.mp4)、[加成](games/animal-auto-chess/teach/t2/第4章-加成.mp4)、[排位和看對手](games/animal-auto-chess/teach/t2/第5章-排位和看對手.mp4)、[三國招式-魏蜀](games/animal-auto-chess/teach/t2/第6章-三國招式-魏蜀.mp4)、[三國招式-吳群](games/animal-auto-chess/teach/t2/第7章-三國招式-吳群.mp4)、[動物自走棋](games/animal-auto-chess/teach/t2/第8章-動物自走棋.mp4)、[動物招式-上](games/animal-auto-chess/teach/t2/第9章-動物招式-上.mp4)、[動物招式-下](games/animal-auto-chess/teach/t2/第10章-動物招式-下.mp4)、[寶箱-上](games/animal-auto-chess/teach/t2/第11章-寶箱-上.mp4)、[寶箱-下](games/animal-auto-chess/teach/t2/第12章-寶箱-下.mp4)、[扣血和冠軍賽](games/animal-auto-chess/teach/t2/第13章-扣血和冠軍賽.mp4)、[看對打](games/animal-auto-chess/teach/t2/第14章-看對打.mp4)、[設定和換遊戲](games/animal-auto-chess/teach/t2/第15章-設定和換遊戲.mp4)、[手機操作](games/animal-auto-chess/teach/t2/第16章-手機操作.mp4)
-- 舊版：[v48](games/animal-auto-chess/v48/index.html)、[v46](games/animal-auto-chess/v46/index.html)、[v45](games/animal-auto-chess/v45/index.html)、[v41.1](games/animal-auto-chess/v41.1/index.html)、[v40.1](games/animal-auto-chess/v40.1/index.html)、[v40](games/animal-auto-chess/v40/index.html)
 
 ## 焰星旅法師・碎星遠征（Ember Mage: Shattered Star Expedition）
 
@@ -99,7 +98,6 @@ Single-player three-lane battle: lead one hero and three guard squads, capture n
 - [關隘.js](games/rts-big-map/v5.12/關隘.js)
 - [操作全表](games/rts-big-map/teach/t1/全表.html)：每個操作能做什麼
 - 教學影片：[第一次玩](games/rts-big-map/teach/t1/第1章-第一次玩.mp4)、[走路和出招](games/rts-big-map/teach/t1/第2章-走路和出招.mp4)、[精鐵和科技](games/rts-big-map/teach/t1/第3章-精鐵和科技.mp4)、[後備兵和補親衛](games/rts-big-map/teach/t1/第4章-後備兵和補親衛.mp4)、[四種親衛的F招](games/rts-big-map/teach/t1/第5章-四種親衛的F招.mp4)、[馬場和投石場](games/rts-big-map/teach/t1/第6章-馬場和投石場.mp4)、[派兵到上中下路](games/rts-big-map/teach/t1/第8章-派兵到上中下路.mp4)、[援將、喝水和回城](games/rts-big-map/teach/t1/第9章-援將、喝水和回城.mp4)、[象王](games/rts-big-map/teach/t1/第10章-象王.mp4)、[拆塔和勝負](games/rts-big-map/teach/t1/第11章-拆塔和勝負.mp4)
-- 舊版：[v5.11](games/rts-big-map/v5.11/index.html)、[v5.3](games/rts-big-map/v5.3/index.html)、[v4.7](games/rts-big-map/v4.7/index.html)、[v4.6](games/rts-big-map/v4.6/index.html)、[v4.3](games/rts-big-map/v4.3/index.html)、[v3](games/rts-big-map/v3/index.html)
 
 ## 即時對戰：三路演武（RTS Three Lane）
 
@@ -150,7 +148,6 @@ Single-player three-lane hero battle: chain light and heavy attacks, unleash mus
 - [音樂/配樂-乙.js](games/rts-three-lane/v5.0.1/音樂/配樂-乙.js)
 - [音樂/配樂-勝敗.js](games/rts-three-lane/v5.0.1/音樂/配樂-勝敗.js)
 - [音樂/配樂-甲.js](games/rts-three-lane/v5.0.1/音樂/配樂-甲.js)
-- 舊版：[v5.0](games/rts-three-lane/v5.0/index.html)、[v4.9](games/rts-three-lane/v4.9/index.html)、[v4.7](games/rts-three-lane/v4.7/index.html)、[v3.6](games/rts-three-lane/v3.6/index.html)、[v3.1](games/rts-three-lane/v3.1/index.html)、[v3.0](games/rts-three-lane/v3.0/index.html)、[v2.9](games/rts-three-lane/v2.9/index.html)、[v2.8](games/rts-three-lane/v2.8/index.html)
 
 ## 送兵對戰（Send & Defend）
 
@@ -163,7 +160,6 @@ Tower defense duel: build a wall maze, upgrade towers, and send units at your op
 - [example-full-game.cjs](games/song-bing/v10/example-full-game.cjs)
 - [play.cjs](games/song-bing/v10/play.cjs)
 - [記錄器.js](games/song-bing/v10/記錄器.js)
-- 舊版：[v9](games/song-bing/v9/index.html)、[v8](games/song-bing/v8/index.html)、[v7](games/song-bing/v7/index.html)、[v6](games/song-bing/v6/index.html)、[v5](games/song-bing/v5/index.html)、[v3](games/song-bing/v3/index.html)、[v2](games/song-bing/v2/index.html)、[v1](games/song-bing/v1/index.html)
 
 ## 停步倖存者（Step Survivor）
 
@@ -178,4 +174,3 @@ Turn-based survivor roguelike: enemies move only when you do, and your skills fi
 - [記錄器.js](games/step-survivor/v42/記錄器.js)
 - [操作全表](games/step-survivor/teach/t2/全表.html)：每個操作能做什麼
 - 教學影片：[第一次玩](games/step-survivor/teach/t2/第1章-第一次玩.mp4)、[五種主招](games/step-survivor/teach/t2/第2章-五種主招.mp4)、[升級和天賦](games/step-survivor/teach/t2/第3章-升級和天賦.mp4)、[怪怕什麼](games/step-survivor/teach/t2/第4章-怪怕什麼.mp4)、[多種法術一起用](games/step-survivor/teach/t2/第5章-多種法術一起用.mp4)、[所有操作](games/step-survivor/teach/t2/第6章-所有操作.mp4)、[看懂危險](games/step-survivor/teach/t2/第7章-看懂危險.mp4)、[過關選路](games/step-survivor/teach/t2/第8章-過關選路.mp4)、[關前準備和合體](games/step-survivor/teach/t2/第9章-關前準備和合體.mp4)、[十種合體](games/step-survivor/teach/t2/第10章-十種合體.mp4)、[貼上來的怪](games/step-survivor/teach/t2/第11章-貼上來的怪.mp4)、[會先瞄準的怪](games/step-survivor/teach/t2/第12章-會先瞄準的怪.mp4)、[五關的頭目](games/step-survivor/teach/t2/第13章-五關的頭目.mp4)、[選單和背包](games/step-survivor/teach/t2/第14章-選單和背包.mp4)、[任務重播和回報](games/step-survivor/teach/t2/第15章-任務重播和回報.mp4)、[五種被動的效果](games/step-survivor/teach/t2/第16章-五種被動的效果.mp4)
-- 舊版：[v32](games/step-survivor/v32/index.html)、[v8](games/step-survivor/v8/index.html)、[v2](games/step-survivor/v2/index.html)
